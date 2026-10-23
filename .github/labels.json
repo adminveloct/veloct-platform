@@ -1,0 +1,72 @@
+[
+  {
+    "name": "tugas",
+    "color": "1F6FEB",
+    "description": "Pekerjaan atau fitur"
+  },
+  {
+    "name": "bug",
+    "color": "D73A4A",
+    "description": "Sesuatu tidak berjalan sebagaimana mestinya"
+  },
+  {
+    "name": "dokumentasi",
+    "color": "0075CA",
+    "description": "Perubahan dokumentasi"
+  },
+  {
+    "name": "desain",
+    "color": "A371F7",
+    "description": "Pekerjaan UI/UX dan Figma"
+  },
+  {
+    "name": "butuh-diskusi",
+    "color": "FBCA04",
+    "description": "Perlu keputusan sebelum dikerjakan"
+  },
+  {
+    "name": "terhambat",
+    "color": "B60205",
+    "description": "Tidak bisa lanjut karena hambatan"
+  },
+  {
+    "name": "prioritas:wajib",
+    "color": "E99695",
+    "description": "Fitur Wajib di MVP"
+  },
+  {
+    "name": "prioritas:sebaiknya",
+    "color": "F9D0C4",
+    "description": "Fitur Sebaiknya"
+  },
+  {
+    "name": "good first issue",
+    "color": "7057FF",
+    "description": "Cocok untuk memulai"
+  },
+  {
+    "name": "area:fondasi",
+    "color": "C5DEF5",
+    "description": "Area fondasi"
+  },
+  {
+    "name": "area:hrm",
+    "color": "C5DEF5",
+    "description": "Area hrm"
+  },
+  {
+    "name": "area:kerja-harian",
+    "color": "C5DEF5",
+    "description": "Area kerja-harian"
+  },
+  {
+    "name": "area:crm",
+    "color": "C5DEF5",
+    "description": "Area crm"
+  },
+  {
+    "name": "area:integrasi-google",
+    "color": "C5DEF5",
+    "description": "Area integrasi-google"
+  }
+]
