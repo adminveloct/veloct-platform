@@ -18,12 +18,33 @@ Next.js (App Router) + TypeScript, Tailwind CSS + shadcn/ui, GitHub Actions, dan
 
 ## Tim
 
-| Peran | Nama |
-|---|---|
+| Peran     | Nama    |
+| --------- | ------- |
 | Team Lead | Daffari |
-| Backend | Fazri |
-| Frontend | Aulia |
-| UI/UX | Shannon |
+| Backend   | Fazri   |
+| Frontend  | Aulia   |
+| UI/UX     | Shannon |
+
+## Menjalankan
+
+Butuh Node.js 22 (lihat `.nvmrc`) lebih juga bisa.
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Buka http://localhost:3000.
+
+| Perintah            | Fungsi                         |
+| ------------------- | ------------------------------ |
+| `npm run dev`       | Server pengembangan            |
+| `npm run lint`      | ESLint                         |
+| `npm run typecheck` | Pemeriksaan tipe TypeScript    |
+| `npm test`          | Menjalankan test (Vitest)      |
+| `npm run format`    | Merapikan kode dengan Prettier |
+| `npm run build`     | Build produksi                 |
 
 ## Cara berkontribusi
 
