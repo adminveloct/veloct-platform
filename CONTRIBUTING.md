@@ -36,15 +36,15 @@ Panduan ini berlaku untuk semua anggota tim. Repositori ini tidak memakai protek
 
 Format: `<jenis>: <ringkasan dalam bahasa Indonesia>`
 
-| Jenis | Dipakai untuk |
-|---|---|
-| `feat` | Fitur baru |
-| `fix` | Perbaikan bug |
-| `docs` | Dokumentasi |
-| `test` | Menambah atau memperbaiki test |
-| `refactor` | Perubahan kode tanpa mengubah perilaku |
-| `style` | Format kode, tanpa perubahan logika |
-| `chore` | Pekerjaan pendukung, misalnya konfigurasi atau dependensi |
+| Jenis      | Dipakai untuk                                             |
+| ---------- | --------------------------------------------------------- |
+| `feat`     | Fitur baru                                                |
+| `fix`      | Perbaikan bug                                             |
+| `docs`     | Dokumentasi                                               |
+| `test`     | Menambah atau memperbaiki test                            |
+| `refactor` | Perubahan kode tanpa mengubah perilaku                    |
+| `style`    | Format kode, tanpa perubahan logika                       |
+| `chore`    | Pekerjaan pendukung, misalnya konfigurasi atau dependensi |
 
 Contoh: `feat: tambah formulir pengajuan cuti`
 
