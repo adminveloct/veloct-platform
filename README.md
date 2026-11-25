@@ -46,6 +46,19 @@ Buka http://localhost:3000.
 | `npm run format`    | Merapikan kode dengan Prettier |
 | `npm run build`     | Build produksi                 |
 
+### Basis data (Prisma)
+
+Skema ada di `prisma/schema.prisma`, migrasi di `prisma/migrations/`. Isi `DATABASE_URL` di `.env.local` terlebih dulu.
+
+| Perintah                               | Fungsi                                               |
+| -------------------------------------- | ---------------------------------------------------- |
+| `npx prisma migrate dev --name <nama>` | Membuat migrasi baru dari perubahan skema (lokal)    |
+| `npx prisma migrate deploy`            | Menerapkan migrasi yang ada, tanpa membuat yang baru |
+| `npx prisma generate`                  | Membuat ulang Prisma Client di `src/generated/`      |
+| `npx prisma studio`                    | Melihat dan mengubah isi database lewat browser      |
+
+Jangan mengubah file migrasi yang sudah di-merge. Untuk perubahan skema, buat migrasi baru.
+
 ## Cara berkontribusi
 
 Baca [CONTRIBUTING.md](CONTRIBUTING.md) sebelum mulai mengerjakan tugas.

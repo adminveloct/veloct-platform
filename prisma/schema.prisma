@@ -1,0 +1,591 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// Enum
+// ============================================================
+
+enum PermissionScope {
+  own
+  project
+  division
+  all
+
+  @@map("permission_scope")
+}
+
+enum EmploymentType {
+  permanent
+  contract
+  freelance
+  intern
+
+  @@map("employment_type")
+}
+
+enum EmployeeStatus {
+  active
+  inactive
+
+  @@map("employee_status")
+}
+
+enum WorkLocation {
+  office
+  remote
+  client_site
+
+  @@map("work_location")
+}
+
+enum AttendanceStatus {
+  present
+  late
+  leave
+  absent
+
+  @@map("attendance_status")
+}
+
+enum ReviewStatus {
+  pending
+  approved
+  rejected
+
+  @@map("review_status")
+}
+
+enum LeaveRequestStatus {
+  pending
+  approved
+  rejected
+  cancelled
+
+  @@map("leave_request_status")
+}
+
+enum ApprovalDecision {
+  approved
+  rejected
+
+  @@map("approval_decision")
+}
+
+enum ApproverType {
+  direct_manager
+  division_head
+  role
+  specific
+
+  @@map("approver_type")
+}
+
+enum ClientStatus {
+  prospect
+  active
+  inactive
+
+  @@map("client_status")
+}
+
+enum StageType {
+  open
+  won
+  lost
+
+  @@map("stage_type")
+}
+
+enum ProjectStatus {
+  planning
+  active
+  on_hold
+  completed
+  cancelled
+
+  @@map("project_status")
+}
+
+enum TaskPriority {
+  low
+  medium
+  high
+  urgent
+
+  @@map("task_priority")
+}
+
+enum TaskStatus {
+  todo
+  in_progress
+  review
+  done
+
+  @@map("task_status")
+}
+
+enum DailyReportStatus {
+  draft
+  submitted
+  reviewed
+
+  @@map("daily_report_status")
+}
+
+// ============================================================
+// Fondasi: pengguna, peran, hak akses, audit
+// ============================================================
+
+// Tabel user mengikuti skema inti Better Auth. Tabel session, account, dan
+// verification ditambahkan oleh CLI Better Auth saat autentikasi dipasang.
+model User {
+  id            String   @id
+  name          String   @db.VarChar(120)
+  email         String   @unique @db.VarChar(160)
+  emailVerified Boolean  @default(false) @map("email_verified")
+  image         String?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  employee      Employee?
+  roles         UserRole[] @relation("UserRoles")
+  assignedRoles UserRole[] @relation("UserRoleAssigner")
+  auditLogs     AuditLog[]
+
+  @@map("user")
+}
+
+model Permission {
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String  @unique @db.VarChar(80)
+  module      String  @db.VarChar(40)
+  action      String  @db.VarChar(40)
+  description String?
+
+  roles RolePermission[]
+
+  @@map("permission")
+}
+
+model Role {
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String  @unique @db.VarChar(40)
+  name        String  @db.VarChar(80)
+  description String?
+  isSystem    Boolean @default(false) @map("is_system")
+  isActive    Boolean @default(true) @map("is_active")
+
+  permissions   RolePermission[]
+  users         UserRole[]
+  approvalSteps ApprovalStep[]
+
+  @@map("role")
+}
+
+model RolePermission {
+  roleId       String          @map("role_id") @db.Uuid
+  permissionId String          @map("permission_id") @db.Uuid
+  scope        PermissionScope
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permission")
+}
+
+model UserRole {
+  userId       String   @map("user_id")
+  roleId       String   @map("role_id") @db.Uuid
+  divisionId   String?  @map("division_id") @db.Uuid
+  assignedById String?  @map("assigned_by")
+  assignedAt   DateTime @default(now()) @map("assigned_at") @db.Timestamptz(6)
+
+  user       User      @relation("UserRoles", fields: [userId], references: [id], onDelete: Cascade)
+  role       Role      @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  division   Division? @relation(fields: [divisionId], references: [id])
+  assignedBy User?     @relation("UserRoleAssigner", fields: [assignedById], references: [id])
+
+  @@id([userId, roleId])
+  @@map("user_role")
+}
+
+model AuditLog {
+  id          BigInt   @id @default(autoincrement())
+  actorUserId String?  @map("actor_user_id")
+  action      String   @db.VarChar(40)
+  entityType  String   @map("entity_type") @db.VarChar(60)
+  entityId    String?  @map("entity_id") @db.Uuid
+  oldValues   Json?    @map("old_values")
+  newValues   Json?    @map("new_values")
+  ipAddress   String?  @map("ip_address") @db.Inet
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation(fields: [actorUserId], references: [id])
+
+  @@map("audit_log")
+}
+
+// ============================================================
+// HRM: organisasi dan karyawan
+// ============================================================
+
+model Position {
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String  @db.VarChar(80)
+  description String?
+  isActive    Boolean @default(true) @map("is_active")
+
+  employees Employee[]
+
+  @@map("position")
+}
+
+model Division {
+  id             String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  parentId       String? @map("parent_id") @db.Uuid
+  code           String  @unique @db.VarChar(30)
+  name           String  @db.VarChar(120)
+  headEmployeeId String? @map("head_employee_id") @db.Uuid
+  isActive       Boolean @default(true) @map("is_active")
+
+  parent       Division?  @relation("DivisionTree", fields: [parentId], references: [id])
+  children     Division[] @relation("DivisionTree")
+  headEmployee Employee?  @relation("DivisionHead", fields: [headEmployeeId], references: [id])
+  employees    Employee[] @relation("DivisionMembers")
+  userRoles    UserRole[]
+
+  @@map("division")
+}
+
+model Employee {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String         @unique @map("user_id")
+  employeeCode   String         @unique @map("employee_code") @db.VarChar(30)
+  fullName       String         @map("full_name") @db.VarChar(120)
+  phone          String?        @db.VarChar(30)
+  divisionId     String?        @map("division_id") @db.Uuid
+  positionId     String?        @map("position_id") @db.Uuid
+  managerId      String?        @map("manager_id") @db.Uuid
+  employmentType EmploymentType @map("employment_type")
+  joinDate       DateTime       @map("join_date") @db.Date
+  endDate        DateTime?      @map("end_date") @db.Date
+  status         EmployeeStatus @default(active)
+  customFields   Json?          @map("custom_fields")
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User      @relation(fields: [userId], references: [id])
+  division Division? @relation("DivisionMembers", fields: [divisionId], references: [id])
+  position Position? @relation(fields: [positionId], references: [id])
+  manager  Employee? @relation("EmployeeManager", fields: [managerId], references: [id])
+
+  reports              Employee[]             @relation("EmployeeManager")
+  headedDivisions      Division[]             @relation("DivisionHead")
+  attendances          Attendance[]
+  requestedCorrections AttendanceCorrection[] @relation("CorrectionRequester")
+  reviewedCorrections  AttendanceCorrection[] @relation("CorrectionReviewer")
+  leaveRequests        LeaveRequest[]
+  leaveApprovals       LeaveApproval[]
+  approvalSteps        ApprovalStep[]
+  managedClients       Client[]
+  ownedDeals           PipelineDeal[]
+  managedProjects      Project[]
+  projectMemberships   ProjectMember[]
+  assignedTasks        Task[]                 @relation("TaskAssignee")
+  createdTasks         Task[]                 @relation("TaskCreator")
+  dailyReports         DailyReport[]          @relation("DailyReportAuthor")
+  reviewedDailyReports DailyReport[]          @relation("DailyReportReviewer")
+
+  @@map("employee")
+}
+
+// ============================================================
+// HRM: absensi
+// ============================================================
+
+model Attendance {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId   String           @map("employee_id") @db.Uuid
+  workDate     DateTime         @map("work_date") @db.Date
+  checkInAt    DateTime?        @map("check_in_at") @db.Timestamptz(6)
+  checkOutAt   DateTime?        @map("check_out_at") @db.Timestamptz(6)
+  workLocation WorkLocation?    @map("work_location")
+  status       AttendanceStatus
+  lateMinutes  Int              @default(0) @map("late_minutes")
+  note         String?
+
+  employee     Employee               @relation(fields: [employeeId], references: [id])
+  corrections  AttendanceCorrection[]
+  dailyReports DailyReport[]
+
+  @@unique([employeeId, workDate])
+  @@map("attendance")
+}
+
+model AttendanceCorrection {
+  id                String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  attendanceId      String       @map("attendance_id") @db.Uuid
+  requestedById     String       @map("requested_by") @db.Uuid
+  requestedCheckIn  DateTime?    @map("requested_check_in") @db.Timestamptz(6)
+  requestedCheckOut DateTime?    @map("requested_check_out") @db.Timestamptz(6)
+  reason            String
+  status            ReviewStatus @default(pending)
+  reviewedById      String?      @map("reviewed_by") @db.Uuid
+  reviewedAt        DateTime?    @map("reviewed_at") @db.Timestamptz(6)
+
+  attendance  Attendance @relation(fields: [attendanceId], references: [id])
+  requestedBy Employee   @relation("CorrectionRequester", fields: [requestedById], references: [id])
+  reviewedBy  Employee?  @relation("CorrectionReviewer", fields: [reviewedById], references: [id])
+
+  @@map("attendance_correction")
+}
+
+// ============================================================
+// HRM: cuti dan alur persetujuan
+// ============================================================
+
+model ApprovalFlow {
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String  @db.VarChar(80)
+  description String?
+  isActive    Boolean @default(true) @map("is_active")
+
+  steps      ApprovalStep[]
+  leaveTypes LeaveType[]
+
+  @@map("approval_flow")
+}
+
+model ApprovalStep {
+  id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  approvalFlowId     String       @map("approval_flow_id") @db.Uuid
+  stepOrder          Int          @map("step_order") @db.SmallInt
+  approverType       ApproverType @map("approver_type")
+  approverRoleId     String?      @map("approver_role_id") @db.Uuid
+  approverEmployeeId String?      @map("approver_employee_id") @db.Uuid
+
+  approvalFlow     ApprovalFlow    @relation(fields: [approvalFlowId], references: [id], onDelete: Cascade)
+  approverRole     Role?           @relation(fields: [approverRoleId], references: [id])
+  approverEmployee Employee?       @relation(fields: [approverEmployeeId], references: [id])
+  approvals        LeaveApproval[]
+
+  @@unique([approvalFlowId, stepOrder])
+  @@map("approval_step")
+}
+
+model LeaveType {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code               String   @unique @db.VarChar(30)
+  name               String   @db.VarChar(80)
+  isPaid             Boolean  @default(true) @map("is_paid")
+  requiresAttachment Boolean  @default(false) @map("requires_attachment")
+  defaultQuotaDays   Decimal? @map("default_quota_days") @db.Decimal(4, 1)
+  carryOverMaxDays   Decimal? @map("carry_over_max_days") @db.Decimal(4, 1)
+  approvalFlowId     String?  @map("approval_flow_id") @db.Uuid
+  isActive           Boolean  @default(true) @map("is_active")
+
+  approvalFlow  ApprovalFlow?  @relation(fields: [approvalFlowId], references: [id])
+  leaveRequests LeaveRequest[]
+
+  @@map("leave_type")
+}
+
+model LeaveRequest {
+  id            String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId    String             @map("employee_id") @db.Uuid
+  leaveTypeId   String             @map("leave_type_id") @db.Uuid
+  startDate     DateTime           @map("start_date") @db.Date
+  endDate       DateTime           @map("end_date") @db.Date
+  totalDays     Decimal            @map("total_days") @db.Decimal(4, 1)
+  reason        String?
+  attachmentUrl String?            @map("attachment_url")
+  status        LeaveRequestStatus @default(pending)
+  currentStep   Int                @default(1) @map("current_step") @db.SmallInt
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  employee  Employee        @relation(fields: [employeeId], references: [id])
+  leaveType LeaveType       @relation(fields: [leaveTypeId], references: [id])
+  approvals LeaveApproval[]
+
+  @@map("leave_request")
+}
+
+model LeaveApproval {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  leaveRequestId String           @map("leave_request_id") @db.Uuid
+  approvalStepId String           @map("approval_step_id") @db.Uuid
+  approverId     String           @map("approver_id") @db.Uuid
+  decision       ApprovalDecision
+  note           String?
+  decidedAt      DateTime         @default(now()) @map("decided_at") @db.Timestamptz(6)
+
+  leaveRequest LeaveRequest @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
+  approvalStep ApprovalStep @relation(fields: [approvalStepId], references: [id])
+  approver     Employee     @relation(fields: [approverId], references: [id])
+
+  @@map("leave_approval")
+}
+
+// ============================================================
+// CRM
+// ============================================================
+
+model Client {
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code             String       @unique @db.VarChar(30)
+  name             String       @db.VarChar(160)
+  industry         String?      @db.VarChar(80)
+  email            String?      @db.VarChar(160)
+  phone            String?      @db.VarChar(30)
+  address          String?
+  accountManagerId String?      @map("account_manager_id") @db.Uuid
+  status           ClientStatus @default(prospect)
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  accountManager Employee?      @relation(fields: [accountManagerId], references: [id])
+  deals          PipelineDeal[]
+  projects       Project[]
+
+  @@map("client")
+}
+
+model PipelineStage {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String    @db.VarChar(80)
+  stageOrder     Int       @unique @map("stage_order") @db.SmallInt
+  probabilityPct Int       @default(0) @map("probability_pct") @db.SmallInt
+  stageType      StageType @default(open) @map("stage_type")
+  isActive       Boolean   @default(true) @map("is_active")
+
+  deals PipelineDeal[]
+
+  @@map("pipeline_stage")
+}
+
+// Perpindahan stage dicatat di audit_log.
+model PipelineDeal {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId          String    @map("client_id") @db.Uuid
+  stageId           String    @map("stage_id") @db.Uuid
+  ownerId           String?   @map("owner_id") @db.Uuid
+  title             String    @db.VarChar(160)
+  estimatedValue    Decimal?  @map("estimated_value") @db.Decimal(14, 2)
+  expectedCloseDate DateTime? @map("expected_close_date") @db.Date
+  lostReason        String?   @map("lost_reason")
+  closedAt          DateTime? @map("closed_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  client   Client        @relation(fields: [clientId], references: [id])
+  stage    PipelineStage @relation(fields: [stageId], references: [id])
+  owner    Employee?     @relation(fields: [ownerId], references: [id])
+  projects Project[]
+
+  @@map("pipeline_deal")
+}
+
+// ============================================================
+// Kerja harian: proyek, tugas, laporan harian
+// ============================================================
+
+// client_id NULL berarti proyek internal.
+model Project {
+  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code             String        @unique @db.VarChar(30)
+  name             String        @db.VarChar(160)
+  clientId         String?       @map("client_id") @db.Uuid
+  dealId           String?       @map("deal_id") @db.Uuid
+  projectManagerId String?       @map("project_manager_id") @db.Uuid
+  description      String?
+  startDate        DateTime?     @map("start_date") @db.Date
+  endDate          DateTime?     @map("end_date") @db.Date
+  status           ProjectStatus @default(planning)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  client         Client?         @relation(fields: [clientId], references: [id])
+  deal           PipelineDeal?   @relation(fields: [dealId], references: [id])
+  projectManager Employee?       @relation(fields: [projectManagerId], references: [id])
+  members        ProjectMember[]
+  tasks          Task[]
+
+  @@map("project")
+}
+
+model ProjectMember {
+  projectId     String   @map("project_id") @db.Uuid
+  employeeId    String   @map("employee_id") @db.Uuid
+  roleInProject String?  @map("role_in_project") @db.VarChar(60)
+  joinedAt      DateTime @default(now()) @map("joined_at") @db.Date
+
+  project  Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  @@id([projectId, employeeId])
+  @@map("project_member")
+}
+
+model Task {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId   String       @map("project_id") @db.Uuid
+  title       String       @db.VarChar(200)
+  description String?
+  assigneeId  String?      @map("assignee_id") @db.Uuid
+  createdById String       @map("created_by") @db.Uuid
+  priority    TaskPriority @default(medium)
+  status      TaskStatus   @default(todo)
+  dueDate     DateTime?    @map("due_date") @db.Date
+  completedAt DateTime?    @map("completed_at") @db.Timestamptz(6)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  project          Project           @relation(fields: [projectId], references: [id])
+  assignee         Employee?         @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  createdBy        Employee          @relation("TaskCreator", fields: [createdById], references: [id])
+  dailyReportItems DailyReportItem[]
+
+  @@map("task")
+}
+
+model DailyReport {
+  id           String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId   String            @map("employee_id") @db.Uuid
+  reportDate   DateTime          @map("report_date") @db.Date
+  attendanceId String?           @map("attendance_id") @db.Uuid
+  summary      String?
+  blockers     String?
+  planNext     String?           @map("plan_next")
+  status       DailyReportStatus @default(draft)
+  reviewedById String?           @map("reviewed_by") @db.Uuid
+  reviewedAt   DateTime?         @map("reviewed_at") @db.Timestamptz(6)
+  submittedAt  DateTime?         @map("submitted_at") @db.Timestamptz(6)
+
+  employee   Employee          @relation("DailyReportAuthor", fields: [employeeId], references: [id])
+  attendance Attendance?       @relation(fields: [attendanceId], references: [id])
+  reviewedBy Employee?         @relation("DailyReportReviewer", fields: [reviewedById], references: [id])
+  items      DailyReportItem[]
+
+  @@unique([employeeId, reportDate])
+  @@map("daily_report")
+}
+
+model DailyReportItem {
+  id            String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dailyReportId String  @map("daily_report_id") @db.Uuid
+  taskId        String? @map("task_id") @db.Uuid
+  description   String
+  hoursSpent    Decimal @map("hours_spent") @db.Decimal(4, 2)
+  progressPct   Int?    @map("progress_pct") @db.SmallInt
+
+  dailyReport DailyReport @relation(fields: [dailyReportId], references: [id], onDelete: Cascade)
+  task        Task?       @relation(fields: [taskId], references: [id])
+
+  @@map("daily_report_item")
+}
