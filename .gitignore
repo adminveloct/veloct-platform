@@ -37,5 +37,8 @@ Thumbs.db
 # Data pribadi untuk uji lokal
 *.local.json
 
+# Prisma Client hasil generate
+src/generated/
+
 # TypeScript
 *.tsbuildinfo
