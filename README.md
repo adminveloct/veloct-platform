@@ -50,12 +50,13 @@ Buka http://localhost:3000.
 
 Skema ada di `prisma/schema.prisma`, migrasi di `prisma/migrations/`. Isi `DATABASE_URL` di `.env.local` terlebih dulu.
 
-| Perintah                               | Fungsi                                               |
-| -------------------------------------- | ---------------------------------------------------- |
-| `npx prisma migrate dev --name <nama>` | Membuat migrasi baru dari perubahan skema (lokal)    |
-| `npx prisma migrate deploy`            | Menerapkan migrasi yang ada, tanpa membuat yang baru |
-| `npx prisma generate`                  | Membuat ulang Prisma Client di `src/generated/`      |
-| `npx prisma studio`                    | Melihat dan mengubah isi database lewat browser      |
+| Perintah                               | Fungsi                                                |
+| -------------------------------------- | ----------------------------------------------------- |
+| `npx prisma migrate dev --name <nama>` | Membuat migrasi baru dari perubahan skema (lokal)     |
+| `npx prisma migrate deploy`            | Menerapkan migrasi yang ada, tanpa membuat yang baru  |
+| `npx prisma db seed`                   | Mengisi data awal peran dan izin akses (aman diulang) |
+| `npx prisma generate`                  | Membuat ulang Prisma Client di `src/generated/`       |
+| `npx prisma studio`                    | Melihat dan mengubah isi database lewat browser       |
 
 Jangan mengubah file migrasi yang sudah di-merge. Untuk perubahan skema, buat migrasi baru.
 
