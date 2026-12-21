@@ -60,6 +60,16 @@ Skema ada di `prisma/schema.prisma`, migrasi di `prisma/migrations/`. Isi `DATAB
 
 Jangan mengubah file migrasi yang sudah di-merge. Untuk perubahan skema, buat migrasi baru.
 
+### Login
+
+Login memakai email dan password (Better Auth). Pendaftaran mandiri dimatikan, jadi akun dibuat lewat perintah berikut. Peran (kode dari tabel `role`) boleh dikosongkan.
+
+```bash
+npm run user:create -- nama@veloct.co.id "Nama Lengkap" SUPER_ADMIN
+```
+
+Isi `BETTER_AUTH_SECRET` di `.env.local` dengan nilai acak, misalnya hasil `openssl rand -base64 32`.
+
 ## Cara berkontribusi
 
 Baca [CONTRIBUTING.md](CONTRIBUTING.md) sebelum mulai mengerjakan tugas.

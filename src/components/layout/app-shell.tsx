@@ -6,9 +6,10 @@ import { Topbar } from "./topbar";
 
 interface AppShellProps {
   children: ReactNode;
+  userMenu?: ReactNode;
 }
 
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({ children, userMenu }: AppShellProps) {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   useEffect(() => {
@@ -39,6 +40,7 @@ export function AppShell({ children }: AppShellProps) {
         <Topbar
           isMobileSidebarOpen={isMobileSidebarOpen}
           onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
+          userMenu={userMenu}
         />
         <main className="flex-1 p-4 lg:p-8">{children}</main>
       </div>
