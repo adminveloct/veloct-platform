@@ -1,0 +1,11 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { cache } from "react";
+import { auth } from "@/lib/auth";
+
+export const getCurrentUser = cache(async () => {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect("/login");
+  const { id, name, email } = session.user;
+  return { id, name, email };
+});
