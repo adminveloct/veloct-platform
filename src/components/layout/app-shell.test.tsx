@@ -29,23 +29,22 @@ describe("AppShell", () => {
     ).toBeInTheDocument();
 
     for (const item of NAVIGATION_ITEMS) {
-      expect(screen.getByRole("link", { name: item.label })).toHaveAttribute(
-        "href",
-        item.href,
-      );
+      expect(
+        screen.getByRole("link", { name: new RegExp(`^${item.label}`) }),
+      ).toHaveAttribute("href", item.href);
     }
   });
 
   it("marks the active route with aria-current='page'", () => {
-    mockUsePathname.mockReturnValue("/leave");
+    mockUsePathname.mockReturnValue("/employees");
 
     render(
       <AppShell>
-        <div>Halaman Izin</div>
+        <div>Halaman Data Karyawan</div>
       </AppShell>,
     );
 
-    expect(screen.getByRole("link", { name: "Izin" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Data Karyawan" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -54,7 +53,7 @@ describe("AppShell", () => {
     );
   });
 
-  it("opens and closes the mobile navigation drawer", () => {
+  it("opens, closes, and manages keyboard focus for the mobile navigation drawer", () => {
     mockUsePathname.mockReturnValue("/approvals");
 
     render(
@@ -65,17 +64,28 @@ describe("AppShell", () => {
 
     const menuButton = screen.getByRole("button", { name: "Menu" });
     expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    expect(menuButton).not.toHaveAttribute("aria-controls");
 
     fireEvent.click(menuButton);
     expect(menuButton).toHaveAttribute("aria-expanded", "true");
+    expect(menuButton).toHaveAttribute("aria-controls", "mobile-sidebar");
     expect(
       screen.getByRole("complementary", { name: "Navigasi samping" }),
     ).toBeInTheDocument();
 
+    const closeButton = screen.getByRole("button", { name: "Tutup" });
+    expect(closeButton).toHaveFocus();
+
     fireEvent.keyDown(window, { key: "Escape" });
     expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    expect(menuButton).not.toHaveAttribute("aria-controls");
     expect(
       screen.queryByRole("complementary", { name: "Navigasi samping" }),
     ).not.toBeInTheDocument();
+    expect(menuButton).toHaveFocus();
+
+    fireEvent.click(menuButton);
+    fireEvent.click(screen.getByRole("button", { name: "Tutup" }));
+    expect(menuButton).toHaveFocus();
   });
 });

@@ -1,26 +1,94 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Design System Primitives */
+  --primitives-indigo-100: #e8e8f8;
+  --primitives-indigo-600: #3d3a9e;
+  --primitives-indigo-700: #322f85;
+
+  --primitives-blue-100: #e3eefa;
+  --primitives-blue-700: #1c64b0;
+
+  --primitives-violet-100: #eee7f8;
+  --primitives-violet-600: #6a3fb5;
+
+  --primitives-green-100: #e3f3e8;
+  --primitives-green-700: #1e7b3e;
+
+  --primitives-red-50: #fef2f2;
+  --primitives-red-700: #c42b13;
+
+  --primitives-neutral-50: #f8f8f7;
+  --primitives-neutral-100: #f3f3f1;
+  --primitives-neutral-200: #eeeeec;
+  --primitives-neutral-300: #e2e2df;
+  --primitives-neutral-600: #5f5f5f;
+  --primitives-neutral-700: #444444;
+  --primitives-neutral-900: #171717;
+
+  /* Semantic Tokens */
+  --background: var(--primitives-neutral-50);
+  --surface: #ffffff;
+  --foreground: var(--primitives-neutral-900);
+  --border: var(--primitives-neutral-200);
+  --muted-foreground: var(--primitives-neutral-600);
+  --primary: var(--primitives-indigo-600);
+  --primary-hover: var(--primitives-indigo-700);
+  --primary-soft: var(--primitives-indigo-100);
+  --danger: var(--primitives-red-700);
+  --danger-soft: var(--primitives-red-50);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-border: var(--border);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans:
+    "General Sans", var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
+    --surface: #141416;
     --foreground: #ededed;
+    --border: #27272a;
+    --muted-foreground: #a1a1aa;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family:
+    "General Sans",
+    var(--font-geist-sans),
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primitives-indigo-600);
+  outline-offset: 2px;
 }

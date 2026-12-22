@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
-import { UserMenu } from "@/components/layout/user-menu";
+import { UserAvatar, UserMenu } from "@/components/layout/user-menu";
 
 export default function PlatformLayout({ children }: LayoutProps<"/">) {
   return (
@@ -8,6 +8,11 @@ export default function PlatformLayout({ children }: LayoutProps<"/">) {
       userMenu={
         <Suspense fallback={null}>
           <UserMenu />
+        </Suspense>
+      }
+      mobileUserAvatar={
+        <Suspense fallback={null}>
+          <UserAvatar />
         </Suspense>
       }
     >

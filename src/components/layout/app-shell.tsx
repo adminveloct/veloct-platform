@@ -1,16 +1,33 @@
 "use client";
 
-import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Sidebar, SidebarFallback } from "./sidebar";
 import { Topbar } from "./topbar";
 
 interface AppShellProps {
   children: ReactNode;
   userMenu?: ReactNode;
+  mobileUserAvatar?: ReactNode;
 }
 
-export function AppShell({ children, userMenu }: AppShellProps) {
+export function AppShell({
+  children,
+  userMenu,
+  mobileUserAvatar,
+}: AppShellProps) {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const wasMobileSidebarOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (isMobileSidebarOpen) {
+      closeButtonRef.current?.focus();
+    } else if (wasMobileSidebarOpenRef.current) {
+      menuButtonRef.current?.focus();
+    }
+    wasMobileSidebarOpenRef.current = isMobileSidebarOpen;
+  }, [isMobileSidebarOpen]);
 
   useEffect(() => {
     if (!isMobileSidebarOpen) {
@@ -28,11 +45,13 @@ export function AppShell({ children, userMenu }: AppShellProps) {
   }, [isMobileSidebarOpen]);
 
   return (
-    <div className="flex min-h-dvh bg-white text-zinc-950 dark:bg-zinc-950 dark:text-zinc-50">
-      <Suspense fallback={<SidebarFallback />}>
+    <div className="flex min-h-dvh bg-[var(--background)] text-[var(--foreground)]">
+      <Suspense fallback={<SidebarFallback userMenu={userMenu} />}>
         <Sidebar
           isMobileOpen={isMobileSidebarOpen}
           onCloseMobile={() => setIsMobileSidebarOpen(false)}
+          closeButtonRef={closeButtonRef}
+          userMenu={userMenu}
         />
       </Suspense>
 
@@ -40,7 +59,8 @@ export function AppShell({ children, userMenu }: AppShellProps) {
         <Topbar
           isMobileSidebarOpen={isMobileSidebarOpen}
           onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
-          userMenu={userMenu}
+          menuButtonRef={menuButtonRef}
+          mobileUserAvatar={mobileUserAvatar}
         />
         <main className="flex-1 p-4 lg:p-8">{children}</main>
       </div>
