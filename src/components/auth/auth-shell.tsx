@@ -9,18 +9,18 @@ export function AuthShell({ children }: AuthShellProps) {
   return (
     <main className="flex min-h-dvh bg-[var(--background)] lg:h-dvh lg:overflow-hidden">
       <div className="flex w-full flex-col overflow-y-auto px-6 py-6 lg:w-[56%] lg:px-16">
-        <header className="flex justify-center">
-          <Image
-            src="/images/logo-veloct-black.png"
-            alt="VeloCT"
-            width={600}
-            height={416}
-            priority
-            className="h-14 w-auto object-contain"
-          />
-        </header>
+        <div className="flex flex-1 flex-col items-center justify-center">
+          <header className="flex justify-center">
+            <Image
+              src="/images/logo-veloct-black.png"
+              alt="VeloCT"
+              width={600}
+              height={416}
+              priority
+              className="h-14 w-auto object-contain"
+            />
+          </header>
 
-        <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-sm space-y-4 py-6">{children}</div>
         </div>
 
