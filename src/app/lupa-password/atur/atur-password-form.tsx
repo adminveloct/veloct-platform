@@ -42,10 +42,7 @@ export function AturPasswordForm() {
       ) : null}
 
       <div className="space-y-1.5">
-        <label
-          htmlFor="password"
-          className="block text-sm font-semibold"
-        >
+        <label htmlFor="password" className="block text-sm font-semibold">
           Password baru
         </label>
         <div className="relative">
@@ -63,7 +60,9 @@ export function AturPasswordForm() {
             type="button"
             onClick={() => setShowPassword((value) => !value)}
             aria-label={
-              showPassword ? "Sembunyikan password baru" : "Tampilkan password baru"
+              showPassword
+                ? "Sembunyikan password baru"
+                : "Tampilkan password baru"
             }
             className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1.5 text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
           >
@@ -73,10 +72,7 @@ export function AturPasswordForm() {
       </div>
 
       <div className="space-y-1.5">
-        <label
-          htmlFor="confirm"
-          className="block text-sm font-semibold"
-        >
+        <label htmlFor="confirm" className="block text-sm font-semibold">
           Ulangi password baru
         </label>
         <div className="relative">
@@ -94,7 +90,9 @@ export function AturPasswordForm() {
             type="button"
             onClick={() => setShowConfirm((value) => !value)}
             aria-label={
-              showConfirm ? "Sembunyikan ulangi password" : "Tampilkan ulangi password"
+              showConfirm
+                ? "Sembunyikan ulangi password"
+                : "Tampilkan ulangi password"
             }
             className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1.5 text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
           >

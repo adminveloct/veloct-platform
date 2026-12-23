@@ -16,8 +16,8 @@ export default function TerkirimPage() {
         <div className="space-y-2">
           <h1 className="text-3xl font-bold tracking-tight">Cek email Anda</h1>
           <p className="text-sm text-[var(--muted-foreground)]">
-            Jika email itu terdaftar, tautan atur ulang sudah kami kirim.
-            Tautan hanya berlaku sekali dan punya batas waktu.
+            Jika email itu terdaftar, tautan atur ulang sudah kami kirim. Tautan
+            hanya berlaku sekali dan punya batas waktu.
           </p>
         </div>
       </div>

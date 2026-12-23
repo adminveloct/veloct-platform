@@ -41,9 +41,7 @@ describe("AturPasswordForm", () => {
     fillPasswords("rahasia123", "beda123");
     fireEvent.click(screen.getByRole("button", { name: "Simpan password" }));
 
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Password tidak cocok",
-    );
+    expect(screen.getByRole("alert")).toHaveTextContent("Password tidak cocok");
     expect(push).not.toHaveBeenCalled();
   });
 
