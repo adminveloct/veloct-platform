@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import {
@@ -10,29 +11,46 @@ import {
   UserCheckIcon,
 } from "@/components/icons";
 import { authClient } from "@/lib/auth-client";
+import {
+  LoginAlert,
+  loginAlertMessages,
+  type LoginAlertVariant,
+} from "./login-alert";
 
-function errorMessage(status: number, message?: string): string {
-  if (status === 403 && message) return message;
-  if (status === 429)
-    return "Terlalu banyak percobaan. Coba lagi beberapa saat lagi.";
-  if (status === 401) return "Email atau password salah.";
-  return "Tidak dapat masuk. Coba lagi.";
+interface LoginAlertData {
+  variant: LoginAlertVariant;
+  title: string;
+  description: string;
 }
 
-const fieldClassName =
-  "h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]";
+function alertForStatus(status: number): LoginAlertData {
+  if (status === 403) return loginAlertMessages.akunDinonaktifkan;
+  if (status === 429) return loginAlertMessages.terlaluBanyakPercobaan;
+  if (status === 401) return loginAlertMessages.salahPassword;
+  return {
+    variant: "error",
+    title: "Tidak dapat masuk",
+    description: "Coba lagi beberapa saat lagi.",
+  };
+}
 
 export function LoginForm() {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const [alert, setAlert] = useState<LoginAlertData | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  const inputBorderClass =
+    alert?.variant === "error"
+      ? "border-[var(--destructive)]"
+      : "border-[var(--border)]";
+  const fieldClassName = `h-11 w-full rounded-lg border ${inputBorderClass} bg-[var(--card)] text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]`;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setIsPending(true);
-    setError(null);
+    setAlert(null);
 
     const { error } = await authClient.signIn.email({
       email: String(form.get("email")),
@@ -40,7 +58,7 @@ export function LoginForm() {
     });
 
     if (error) {
-      setError(errorMessage(error.status, error.message));
+      setAlert(alertForStatus(error.status));
       setIsPending(false);
       return;
     }
@@ -50,6 +68,14 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      {alert ? (
+        <LoginAlert
+          variant={alert.variant}
+          title={alert.title}
+          description={alert.description}
+        />
+      ) : null}
+
       <div className="space-y-1.5">
         <label htmlFor="email" className="block text-sm font-semibold">
           Email
@@ -97,21 +123,13 @@ export function LoginForm() {
       </div>
 
       <div className="flex justify-end">
-        <button
-          type="button"
-          disabled
-          title="Fitur reset password menyusul"
-          className="cursor-not-allowed text-sm font-bold text-[var(--primitives-indigo-600)] opacity-50"
+        <Link
+          href="/lupa-password"
+          className="text-sm font-bold text-[var(--primitives-indigo-600)] hover:underline"
         >
           Lupa password?
-        </button>
+        </Link>
       </div>
-
-      {error ? (
-        <p role="alert" className="text-sm text-[var(--destructive)]">
-          {error}
-        </p>
-      ) : null}
 
       <button
         type="submit"
