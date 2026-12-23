@@ -35,7 +35,7 @@ export const MOCK_EMPLOYEES: EmployeeRecord[] = [
     joinDate: "2025-02-03",
     endDate: null,
     status: "active",
-    roleLabel: "Karyawan",
+    roleCode: "EMPLOYEE",
     lastUpdatedNote: "Terakhir diubah Salsa Maharani, 9 Des 2026",
   },
   {
@@ -51,7 +51,7 @@ export const MOCK_EMPLOYEES: EmployeeRecord[] = [
     joinDate: "2022-08-15",
     endDate: null,
     status: "active",
-    roleLabel: "Kepala Divisi",
+    roleCode: "LEAD",
     lastUpdatedNote: "Terakhir diubah Salsa Maharani, 4 Des 2026",
   },
   {
@@ -67,7 +67,7 @@ export const MOCK_EMPLOYEES: EmployeeRecord[] = [
     joinDate: "2025-01-06",
     endDate: "2027-01-05",
     status: "active",
-    roleLabel: "Karyawan",
+    roleCode: "EMPLOYEE",
     lastUpdatedNote: "Terakhir diubah Salsa Maharani, 2 Des 2026",
   },
   {
@@ -83,7 +83,7 @@ export const MOCK_EMPLOYEES: EmployeeRecord[] = [
     joinDate: "2023-11-01",
     endDate: null,
     status: "active",
-    roleLabel: "Karyawan",
+    roleCode: "EMPLOYEE",
     lastUpdatedNote: "Terakhir diubah Salsa Maharani, 1 Des 2026",
   },
   {
@@ -99,7 +99,7 @@ export const MOCK_EMPLOYEES: EmployeeRecord[] = [
     joinDate: "2025-04-14",
     endDate: "2027-04-13",
     status: "active",
-    roleLabel: "Karyawan",
+    roleCode: "EMPLOYEE",
     lastUpdatedNote: "Terakhir diubah Salsa Maharani, 28 Nov 2026",
   },
   {
@@ -115,7 +115,7 @@ export const MOCK_EMPLOYEES: EmployeeRecord[] = [
     joinDate: "2023-06-12",
     endDate: null,
     status: "active",
-    roleLabel: "Karyawan",
+    roleCode: "EMPLOYEE",
     lastUpdatedNote: "Terakhir diubah Salsa Maharani, 25 Nov 2026",
   },
   {
@@ -131,7 +131,7 @@ export const MOCK_EMPLOYEES: EmployeeRecord[] = [
     joinDate: "2026-09-01",
     endDate: "2027-02-28",
     status: "active",
-    roleLabel: "Karyawan",
+    roleCode: "EMPLOYEE",
     lastUpdatedNote: "Terakhir diubah Salsa Maharani, 20 Nov 2026",
   },
   {
@@ -147,7 +147,7 @@ export const MOCK_EMPLOYEES: EmployeeRecord[] = [
     joinDate: "2024-05-01",
     endDate: "2026-08-31",
     status: "inactive",
-    roleLabel: "Karyawan",
+    roleCode: "EMPLOYEE",
     lastUpdatedNote: "Terakhir diubah Salsa Maharani, 1 Sep 2026",
   },
   {
@@ -163,7 +163,7 @@ export const MOCK_EMPLOYEES: EmployeeRecord[] = [
     joinDate: "2021-02-01",
     endDate: null,
     status: "active",
-    roleLabel: "Kepala Divisi",
+    roleCode: "LEAD",
     lastUpdatedNote: "Terakhir diubah Salsa Maharani, 10 Nov 2026",
   },
   {
@@ -179,7 +179,7 @@ export const MOCK_EMPLOYEES: EmployeeRecord[] = [
     joinDate: "2022-01-10",
     endDate: null,
     status: "active",
-    roleLabel: "Admin HR",
+    roleCode: "HR_ADMIN",
     lastUpdatedNote: "Terakhir diubah Salsa Maharani, 10 Nov 2026",
   },
 ];

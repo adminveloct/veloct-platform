@@ -43,7 +43,7 @@ export function Topbar({
           aria-label="Menu"
           aria-expanded={isMobileSidebarOpen}
           aria-controls={isMobileSidebarOpen ? "mobile-sidebar" : undefined}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] transition-colors hover:bg-[var(--primitives-neutral-100)] lg:hidden dark:hover:bg-zinc-800"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] transition-colors hover:bg-[var(--primitives-neutral-100)] lg:hidden dark:hover:bg-zinc-800"
         >
           <MenuIcon />
         </button>
@@ -84,10 +84,6 @@ export function Topbar({
           className="relative inline-flex items-center justify-center rounded-md p-1.5 text-[#222222] transition-colors hover:bg-[var(--primitives-neutral-100)] dark:text-zinc-200 dark:hover:bg-zinc-800"
         >
           <BellIcon />
-          <span
-            aria-hidden="true"
-            className="absolute top-1.5 right-0.5 h-1.5 w-1.5 rounded-full bg-[var(--primitives-red-700)]"
-          />
         </button>
         {mobileUserAvatar ? (
           <div className="lg:hidden">{mobileUserAvatar}</div>

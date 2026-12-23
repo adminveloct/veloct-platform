@@ -201,7 +201,7 @@ describe("EmployeeEditForm", () => {
       target: { value: "2027-12-31" },
     });
     fireEvent.change(screen.getByLabelText(/Peran/i), {
-      target: { value: "Admin HR" },
+      target: { value: "HR_ADMIN" },
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Simpan perubahan" }));

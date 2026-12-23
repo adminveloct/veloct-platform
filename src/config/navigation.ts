@@ -6,10 +6,11 @@ export interface NavItem {
 
 export const NAVIGATION_ITEMS: NavItem[] = [
   { label: "Beranda", href: "/" },
+  { label: "Presensi", href: "/attendance" },
+  { label: "Izin", href: "/leave" },
+  { label: "Persetujuan Izin", href: "/approvals" },
   { label: "Data Karyawan", href: "/employees" },
   { label: "Struktur Divisi", href: "/divisions" },
-  { label: "Rekap Kehadiran", href: "/attendance" },
-  { label: "Persetujuan Izin", href: "/approvals", badge: 1 },
   { label: "Audit Log", href: "/audit-log" },
 ];
 

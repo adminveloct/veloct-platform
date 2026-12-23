@@ -16,7 +16,12 @@ import {
 } from "@/components/icons";
 import { EmployeeStatusBadge, EmploymentTypeBadge } from "./employee-badges";
 import { useEmployeeStore } from "./employee-store";
-import { EMPLOYMENT_TYPE_LABELS, formatDateId, getInitials } from "./types";
+import {
+  EMPLOYMENT_TYPE_LABELS,
+  ROLE_LABELS,
+  formatDateId,
+  getInitials,
+} from "./types";
 
 interface EmployeeDetailProps {
   employeeId: string;
@@ -99,7 +104,7 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
         </p>
         <Link
           href="/employees"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-medium text-[var(--primitives-neutral-700)] hover:bg-[var(--primitives-neutral-100)] dark:text-zinc-200 dark:hover:bg-zinc-800"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-2 text-sm font-medium text-[var(--primitives-neutral-700)] hover:bg-[var(--primitives-neutral-100)] dark:text-zinc-200 dark:hover:bg-zinc-800"
         >
           <ChevronLeftIcon />
           <span>Kembali ke Data Karyawan</span>
@@ -148,7 +153,7 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
               <EmployeeStatusBadge status={employee.status} />
               <EmploymentTypeBadge type={employee.employmentType} />
               <span className="inline-flex items-center rounded-full bg-[var(--primitives-neutral-200)] px-3 py-1 text-xs font-semibold text-[var(--primitives-neutral-700)] dark:bg-zinc-800 dark:text-zinc-300">
-                {employee.roleLabel}
+                {ROLE_LABELS[employee.roleCode]}
               </span>
             </div>
           </div>
@@ -157,7 +162,7 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
         <div className="grid w-full grid-cols-2 gap-2.5 lg:flex lg:w-auto lg:items-center">
           <Link
             href={`/employees/${employee.id}/edit`}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--primitives-neutral-100)] dark:hover:bg-zinc-800"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-2.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--primitives-neutral-100)] dark:hover:bg-zinc-800"
           >
             <PencilIcon />
             <span>Ubah data</span>
@@ -175,8 +180,8 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
             }}
             className={
               isActive
-                ? "inline-flex items-center justify-center gap-2 rounded-lg border-[1.5px] border-[var(--primitives-red-700)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--primitives-red-700)] transition-colors hover:bg-[var(--primitives-red-50)] dark:hover:bg-red-950/40"
-                : "inline-flex items-center justify-center gap-2 rounded-lg border-[1.5px] border-[var(--primitives-green-700)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--primitives-green-700)] transition-colors hover:bg-[var(--primitives-green-100)] dark:hover:bg-emerald-950/40"
+                ? "inline-flex items-center justify-center gap-2 rounded-lg border-[1.5px] border-[var(--primitives-red-700)] bg-[var(--card)] px-4 py-2.5 text-sm font-semibold text-[var(--primitives-red-700)] transition-colors hover:bg-[var(--primitives-red-50)] dark:hover:bg-red-950/40"
+                : "inline-flex items-center justify-center gap-2 rounded-lg border-[1.5px] border-[var(--primitives-green-700)] bg-[var(--card)] px-4 py-2.5 text-sm font-semibold text-[var(--primitives-green-700)] transition-colors hover:bg-[var(--primitives-green-100)] dark:hover:bg-emerald-950/40"
             }
           >
             <UserXIcon />
@@ -213,7 +218,7 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
 
       {activeTab === "profile" ? (
         <div className="grid items-start gap-5 lg:grid-cols-3">
-          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
             <h2 className="mb-5 text-base font-bold text-[var(--foreground)]">
               Data pribadi
             </h2>
@@ -253,7 +258,7 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
             </dl>
           </section>
 
-          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
             <h2 className="mb-5 text-base font-bold text-[var(--foreground)]">
               Kepegawaian
             </h2>
@@ -310,13 +315,13 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
                   Peran
                 </dt>
                 <dd className="mt-1 text-sm font-medium text-[var(--foreground)]">
-                  {employee.roleLabel}
+                  {ROLE_LABELS[employee.roleCode]}
                 </dd>
               </div>
             </dl>
           </section>
 
-          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span
@@ -350,7 +355,7 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
               type="button"
               disabled
               title="Integrasi Google Drive akan tersedia pada tahap berikutnya"
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--primitives-neutral-100)] disabled:cursor-not-allowed disabled:opacity-80 dark:hover:bg-zinc-800"
+              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-2.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--primitives-neutral-100)] disabled:cursor-not-allowed disabled:opacity-80 dark:hover:bg-zinc-800"
             >
               <ExternalLinkIcon />
               <span>Buka folder</span>
@@ -365,7 +370,7 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
       ) : null}
 
       {activeTab === "employment" ? (
-        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
           <h2 className="text-base font-bold text-[var(--foreground)]">
             Kepegawaian
           </h2>
@@ -377,7 +382,7 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
       ) : null}
 
       {activeTab === "documents" ? (
-        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
           <h2 className="text-base font-bold text-[var(--foreground)]">
             Dokumen
           </h2>
@@ -389,7 +394,7 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
       ) : null}
 
       {activeTab === "history" ? (
-        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
           <h2 className="text-base font-bold text-[var(--foreground)]">
             Riwayat perubahan
           </h2>
@@ -400,7 +405,7 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
       ) : null}
 
       {isDeactivateModalOpen ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4">
           <div
             aria-hidden="true"
             onClick={() => setIsDeactivateModalOpen(false)}
@@ -410,63 +415,63 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="deactivate-dialog-title"
-            className="relative z-10 w-full max-w-[540px] rounded-2xl bg-[var(--surface)] p-7 shadow-xl"
+            className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-[540px] overflow-y-auto rounded-3xl bg-[var(--card)] p-5 shadow-xl sm:p-7"
           >
             <div className="flex items-start gap-4">
               <span
                 aria-hidden="true"
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FCECE9] text-[var(--primitives-red-700)] dark:bg-red-950/60 dark:text-red-300"
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#FCECE9] text-[var(--primitives-red-700)] dark:bg-red-950/60 dark:text-red-300"
               >
-                <UserXIcon className="h-5 w-5" />
+                <UserXIcon className="h-6 w-6" />
               </span>
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <h2
                   id="deactivate-dialog-title"
-                  className="text-xl font-bold tracking-tight text-[var(--foreground)]"
+                  className="text-2xl font-bold tracking-tight text-[var(--foreground)]"
                 >
                   Nonaktifkan {employee.fullName}?
                 </h2>
-                <p className="text-sm text-[var(--muted-foreground)]">
+                <p className="text-base text-[var(--muted-foreground)]">
                   Pastikan karyawan ini memang berhenti atau keluar.
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 rounded-xl bg-[var(--primitives-neutral-50)] px-5 py-4 dark:bg-zinc-900">
-              <ul className="space-y-3 text-[13px] leading-relaxed text-[var(--primitives-neutral-700)] dark:text-zinc-300">
+            <div className="mt-6 rounded-xl bg-[var(--secondary)] px-5 py-5 dark:bg-zinc-900">
+              <ul className="space-y-3 text-[15px] leading-relaxed text-[var(--primitives-neutral-700)] dark:text-zinc-300">
                 <li className="flex items-start gap-3">
-                  <LogOutIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primitives-neutral-700)] dark:text-zinc-300" />
+                  <LogOutIcon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primitives-neutral-700)] dark:text-zinc-300" />
                   <span>
                     {firstName} tidak dapat masuk ke platform. Sesi yang sedang
                     aktif diputus.
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <FolderIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primitives-neutral-700)] dark:text-zinc-300" />
+                  <FolderIcon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primitives-neutral-700)] dark:text-zinc-300" />
                   <span>
                     Akses ke folder Google Drive karyawan dan proyek dicabut.
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <HistoryIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primitives-neutral-700)] dark:text-zinc-300" />
+                  <HistoryIcon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primitives-neutral-700)] dark:text-zinc-300" />
                   <span>
                     Data presensi, izin, laporan harian, dan dokumen tetap
                     tersimpan sebagai arsip.
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <RefreshCwIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primitives-neutral-700)] dark:text-zinc-300" />
+                  <RefreshCwIcon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primitives-neutral-700)] dark:text-zinc-300" />
                   <span>Admin HR dapat mengaktifkan kembali kapan saja.</span>
                 </li>
               </ul>
             </div>
 
-            <div className="mt-6 flex items-center justify-end gap-3">
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
               <button
                 ref={cancelModalButtonRef}
                 type="button"
                 onClick={() => setIsDeactivateModalOpen(false)}
-                className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--primitives-neutral-100)] dark:hover:bg-zinc-800"
+                className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-5 py-2.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--primitives-neutral-100)] dark:hover:bg-zinc-800"
               >
                 Batal
               </button>

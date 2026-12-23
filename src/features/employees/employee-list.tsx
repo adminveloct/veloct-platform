@@ -148,7 +148,7 @@ export function EmployeeList() {
                 setCurrentPage(1);
               }}
               placeholder="Cari nama atau email"
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-3.5 pl-10 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none lg:rounded-lg"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] py-2.5 pr-3.5 pl-10 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none lg:rounded-lg"
             />
           </div>
 
@@ -157,7 +157,7 @@ export function EmployeeList() {
             aria-label="Filter karyawan"
             aria-expanded={isMobileFiltersOpen}
             onClick={() => setIsMobileFiltersOpen((open) => !open)}
-            className="relative inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--primitives-neutral-700)] transition-colors hover:bg-[var(--primitives-neutral-100)] lg:hidden dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className="relative inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--primitives-neutral-700)] transition-colors hover:bg-[var(--primitives-neutral-100)] lg:hidden dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             <FilterIcon />
             {activeFilterCount > 0 ? (
@@ -180,7 +180,7 @@ export function EmployeeList() {
                 setDivisionFilter(event.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-9 pl-3.5 text-sm font-medium text-[var(--primitives-neutral-700)] focus:border-[var(--primitives-indigo-600)] focus:outline-none dark:text-zinc-200"
+              className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--card)] py-2.5 pr-9 pl-3.5 text-sm font-medium text-[var(--primitives-neutral-700)] focus:border-[var(--primitives-indigo-600)] focus:outline-none dark:text-zinc-200"
             >
               <option value="all">Divisi: Semua</option>
               {divisions.map((division) => (
@@ -202,7 +202,7 @@ export function EmployeeList() {
                 );
                 setCurrentPage(1);
               }}
-              className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-9 pl-3.5 text-sm font-medium text-[var(--primitives-neutral-700)] focus:border-[var(--primitives-indigo-600)] focus:outline-none dark:text-zinc-200"
+              className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--card)] py-2.5 pr-9 pl-3.5 text-sm font-medium text-[var(--primitives-neutral-700)] focus:border-[var(--primitives-indigo-600)] focus:outline-none dark:text-zinc-200"
             >
               <option value="all">Status kerja: Semua</option>
               {EMPLOYMENT_TYPE_OPTIONS.map((type) => (
@@ -222,7 +222,7 @@ export function EmployeeList() {
                 setStatusFilter(event.target.value as EmployeeStatus | "all");
                 setCurrentPage(1);
               }}
-              className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-9 pl-3.5 text-sm font-medium text-[var(--primitives-neutral-700)] focus:border-[var(--primitives-indigo-600)] focus:outline-none dark:text-zinc-200"
+              className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--card)] py-2.5 pr-9 pl-3.5 text-sm font-medium text-[var(--primitives-neutral-700)] focus:border-[var(--primitives-indigo-600)] focus:outline-none dark:text-zinc-200"
             >
               <option value="all">Status akun: Semua</option>
               {EMPLOYEE_STATUS_OPTIONS.map((status) => (
@@ -237,7 +237,7 @@ export function EmployeeList() {
       </div>
 
       {paginatedEmployees.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-6 py-12 text-center">
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] px-6 py-12 text-center">
           <p className="text-sm font-medium text-[var(--foreground)]">
             Tidak ada karyawan yang cocok dengan filter saat ini.
           </p>
@@ -256,7 +256,7 @@ export function EmployeeList() {
               <Link
                 key={employee.id}
                 href={`/employees/${employee.id}`}
-                className="block rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--primitives-neutral-300)]"
+                className="block rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 transition-colors hover:border-[var(--primitives-neutral-300)]"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
@@ -323,7 +323,7 @@ export function EmployeeList() {
             </div>
           </div>
 
-          <div className="hidden overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] md:block">
+          <div className="hidden overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] md:block">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[780px] border-collapse text-left text-[12px]">
                 <thead>

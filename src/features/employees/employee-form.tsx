@@ -20,6 +20,7 @@ import {
   ROLE_OPTIONS,
   type EmployeeRecord,
   type EmploymentType,
+  type RoleCode,
 } from "./types";
 
 interface EmployeeFormProps {
@@ -54,7 +55,9 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
   );
   const [joinDate, setJoinDate] = useState(employee?.joinDate ?? "");
   const [endDate, setEndDate] = useState(employee?.endDate ?? "");
-  const [roleLabel, setRoleLabel] = useState(employee?.roleLabel ?? "Karyawan");
+  const [roleCode, setRoleCode] = useState<RoleCode>(
+    employee?.roleCode ?? "EMPLOYEE",
+  );
   const [errors, setErrors] = useState<FormErrors>({});
 
   const managerOptions = employee
@@ -112,7 +115,7 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
       status: employee?.status ?? ("active" as const),
       joinDate,
       endDate: requiresEndDate ? endDate : null,
-      roleLabel,
+      roleCode,
     };
 
     if (isCreate) {
@@ -156,7 +159,7 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
       <form noValidate onSubmit={handleSubmit} className="space-y-6">
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="space-y-5">
-            <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+            <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
               <h2 className="mb-5 text-base font-bold text-[var(--foreground)]">
                 Identitas
               </h2>
@@ -183,7 +186,7 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
                     }}
                     placeholder="Nama lengkap karyawan"
                     aria-invalid={Boolean(errors.fullName)}
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
+                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-3.5 py-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
                   />
                   {errors.fullName ? (
                     <p
@@ -219,7 +222,7 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
                       }}
                       placeholder="nama@veloct.co.id"
                       aria-invalid={Boolean(errors.email)}
-                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-3.5 pl-10 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
+                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] py-2.5 pr-3.5 pl-10 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
                     />
                   </div>
                   {errors.email ? (
@@ -254,14 +257,14 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
                       value={phone}
                       onChange={(event) => setPhone(event.target.value)}
                       placeholder="0812 0000 0000"
-                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-3.5 pl-10 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
+                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] py-2.5 pr-3.5 pl-10 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
                     />
                   </div>
                 </div>
               </div>
             </section>
 
-            <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+            <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
               <h2 className="mb-5 text-base font-bold text-[var(--foreground)]">
                 Kepegawaian
               </h2>
@@ -297,7 +300,7 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
                           className={
                             isSelected
                               ? "rounded-lg border-[1.5px] border-[var(--primitives-indigo-600)] bg-[var(--primitives-indigo-100)] px-1.5 py-2.5 text-xs font-semibold text-[var(--primitives-indigo-600)] sm:px-3 sm:text-sm dark:bg-indigo-950/60 dark:text-indigo-300"
-                              : "rounded-lg border border-[var(--border)] bg-[var(--surface)] px-1.5 py-2.5 text-xs font-medium text-[var(--primitives-neutral-700)] transition-colors hover:bg-[var(--primitives-neutral-50)] sm:px-3 sm:text-sm dark:text-zinc-300 dark:hover:bg-zinc-800"
+                              : "rounded-lg border border-[var(--border)] bg-[var(--card)] px-1.5 py-2.5 text-xs font-medium text-[var(--primitives-neutral-700)] transition-colors hover:bg-[var(--primitives-neutral-50)] sm:px-3 sm:text-sm dark:text-zinc-300 dark:hover:bg-zinc-800"
                           }
                         >
                           {EMPLOYMENT_TYPE_LABELS[type]}
@@ -334,7 +337,7 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
                           }
                         }}
                         aria-invalid={Boolean(errors.joinDate)}
-                        className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-3.5 pl-10 text-sm text-[var(--foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
+                        className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] py-2.5 pr-3.5 pl-10 text-sm text-[var(--foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
                       />
                     </div>
                     {errors.joinDate ? (
@@ -374,7 +377,7 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
                             }
                           }}
                           aria-invalid={Boolean(errors.endDate)}
-                          className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-3.5 pl-10 text-sm text-[var(--foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
+                          className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] py-2.5 pr-3.5 pl-10 text-sm text-[var(--foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
                         />
                       </div>
                       {errors.endDate ? (
@@ -418,7 +421,7 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
                           }
                         }}
                         aria-invalid={Boolean(errors.divisionId)}
-                        className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-9 pl-3.5 text-sm text-[var(--foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
+                        className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--card)] py-2.5 pr-9 pl-3.5 text-sm text-[var(--foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
                       >
                         <option value="">Pilih divisi</option>
                         {divisions.map((division) => (
@@ -463,7 +466,7 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
                           }
                         }}
                         aria-invalid={Boolean(errors.positionId)}
-                        className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-9 pl-3.5 text-sm text-[var(--foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
+                        className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--card)] py-2.5 pr-9 pl-3.5 text-sm text-[var(--foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
                       >
                         <option value="">Pilih jabatan</option>
                         {positions.map((position) => (
@@ -501,7 +504,7 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
                       id="manager"
                       value={managerId}
                       onChange={(event) => setManagerId(event.target.value)}
-                      className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-9 pl-10 text-sm text-[var(--foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
+                      className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--card)] py-2.5 pr-9 pl-10 text-sm text-[var(--foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
                     >
                       <option value="">Tidak ada atasan</option>
                       {managerOptions.map((candidate) => (
@@ -516,7 +519,7 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
               </div>
             </section>
 
-            <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+            <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6">
               <h2 className="mb-5 text-base font-bold text-[var(--foreground)]">
                 Akses
               </h2>
@@ -533,27 +536,29 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
                 <div className="relative">
                   <select
                     id="role"
-                    value={roleLabel}
-                    onChange={(event) => setRoleLabel(event.target.value)}
-                    className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-9 pl-3.5 text-sm text-[var(--foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
+                    value={roleCode}
+                    onChange={(event) =>
+                      setRoleCode(event.target.value as RoleCode)
+                    }
+                    className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--card)] py-2.5 pr-9 pl-3.5 text-sm text-[var(--foreground)] focus:border-[var(--primitives-indigo-600)] focus:outline-none"
                   >
                     {ROLE_OPTIONS.map((role) => (
-                      <option key={role} value={role}>
-                        {role}
+                      <option key={role.code} value={role.code}>
+                        {role.label}
                       </option>
                     ))}
                   </select>
                   <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[var(--primitives-neutral-600)] dark:text-zinc-400" />
                 </div>
                 <p className="text-xs text-[var(--muted-foreground)]">
-                  Satu pengguna dapat memiliki lebih dari satu peran. Peran lain
-                  diatur Super Admin.
+                  Peran utama karyawan. Penambahan peran lain diatur Super Admin
+                  di pengaturan peran.
                 </p>
               </div>
             </section>
           </div>
 
-          <aside className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 lg:sticky lg:top-20">
+          <aside className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 lg:sticky lg:top-20">
             <h2 className="text-[11px] font-bold tracking-wider text-[var(--foreground)] uppercase">
               Setelah Disimpan
             </h2>
@@ -585,7 +590,10 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
                 <ul className="mt-3.5 space-y-2.5 text-sm text-[var(--primitives-neutral-700)] dark:text-zinc-300">
                   <li className="flex items-start gap-2.5">
                     <CheckCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primitives-green-700)]" />
-                    <span>Akun dan akses karyawan tidak berubah.</span>
+                    <span>
+                      Akun login karyawan tetap sama. Perubahan peran berlaku
+                      setelah disimpan.
+                    </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--primitives-green-700)]" />
@@ -608,7 +616,7 @@ export function EmployeeForm({ mode, employee }: EmployeeFormProps) {
         <div className="flex items-center justify-end gap-3 pt-2">
           <Link
             href={cancelHref}
-            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--primitives-neutral-100)] dark:hover:bg-zinc-800"
+            className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-5 py-2.5 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--primitives-neutral-100)] dark:hover:bg-zinc-800"
           >
             Batal
           </Link>

@@ -2,6 +2,19 @@ export type EmploymentType = "permanent" | "contract" | "freelance" | "intern";
 
 export type EmployeeStatus = "active" | "inactive";
 
+export type RoleCode =
+  | "SUPER_ADMIN"
+  | "HR_ADMIN"
+  | "MANAGEMENT"
+  | "LEAD"
+  | "EMPLOYEE"
+  | "ACCOUNT_MANAGER";
+
+export interface RoleOption {
+  code: RoleCode;
+  label: string;
+}
+
 export interface DivisionOption {
   id: string;
   code: string;
@@ -26,7 +39,7 @@ export interface EmployeeRecord {
   joinDate: string;
   endDate: string | null;
   status: EmployeeStatus;
-  roleLabel: string;
+  roleCode: RoleCode;
   lastUpdatedNote: string;
 }
 
@@ -41,7 +54,7 @@ export interface EmployeeUpdateInput {
   joinDate: string;
   endDate: string | null;
   status: EmployeeStatus;
-  roleLabel: string;
+  roleCode: RoleCode;
 }
 
 export const EMPLOYMENT_TYPE_LABELS: Record<EmploymentType, string> = {
@@ -63,12 +76,23 @@ export const EMPLOYMENT_TYPE_OPTIONS: EmploymentType[] = [
   "intern",
 ];
 
-export const ROLE_OPTIONS: string[] = [
-  "Karyawan",
-  "Kepala Divisi",
-  "Admin HR",
-  "Super Admin",
+export const ROLE_OPTIONS: RoleOption[] = [
+  { code: "SUPER_ADMIN", label: "Super Admin" },
+  { code: "HR_ADMIN", label: "Admin HR" },
+  { code: "MANAGEMENT", label: "Manajemen" },
+  { code: "LEAD", label: "Atasan / Lead" },
+  { code: "EMPLOYEE", label: "Karyawan" },
+  { code: "ACCOUNT_MANAGER", label: "Account Manager" },
 ];
+
+export const ROLE_LABELS: Record<RoleCode, string> = {
+  SUPER_ADMIN: "Super Admin",
+  HR_ADMIN: "Admin HR",
+  MANAGEMENT: "Manajemen",
+  LEAD: "Atasan / Lead",
+  EMPLOYEE: "Karyawan",
+  ACCOUNT_MANAGER: "Account Manager",
+};
 
 export const EMPLOYEE_STATUS_OPTIONS: EmployeeStatus[] = ["active", "inactive"];
 

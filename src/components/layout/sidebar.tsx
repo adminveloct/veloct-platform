@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  CalendarIcon,
   ClipboardCheckIcon,
   ClockIcon,
   HistoryIcon,
@@ -55,6 +56,8 @@ function NavItemIcon({ href }: { href: string }) {
       return <LayersIcon className={className} />;
     case "/attendance":
       return <ClockIcon className={className} />;
+    case "/leave":
+      return <CalendarIcon className={className} />;
     case "/approvals":
       return <ClipboardCheckIcon className={className} />;
     case "/audit-log":
@@ -73,7 +76,7 @@ function SidebarContent({
   userMenu,
 }: SidebarContentProps) {
   return (
-    <div className="flex h-full flex-col bg-[var(--surface)]">
+    <div className="flex h-full flex-col bg-[var(--card)]">
       <div
         className={`flex items-center px-5 pt-5 pb-4 ${showCloseButton ? "justify-between" : "justify-center"}`}
       >
@@ -148,7 +151,7 @@ function SidebarContent({
 
 export function SidebarFallback({ userMenu }: { userMenu?: ReactNode }) {
   return (
-    <aside className="hidden w-60 shrink-0 border-r border-[var(--border)] bg-[var(--surface)] lg:block">
+    <aside className="hidden w-60 shrink-0 border-r border-[var(--border)] bg-[var(--card)] lg:block">
       <div className="sticky top-0 h-dvh">
         <SidebarContent pathname={null} userMenu={userMenu} />
       </div>
@@ -166,7 +169,7 @@ export function Sidebar({
 
   return (
     <>
-      <aside className="hidden w-60 shrink-0 border-r border-[var(--border)] bg-[var(--surface)] lg:block">
+      <aside className="hidden w-60 shrink-0 border-r border-[var(--border)] bg-[var(--card)] lg:block">
         <div className="sticky top-0 h-dvh">
           <SidebarContent pathname={pathname} userMenu={userMenu} />
         </div>
@@ -182,7 +185,7 @@ export function Sidebar({
           <aside
             id="mobile-sidebar"
             aria-label="Navigasi samping"
-            className="fixed inset-y-0 left-0 z-50 w-64 border-r border-[var(--border)] bg-[var(--surface)] shadow-lg"
+            className="fixed inset-y-0 left-0 z-50 w-64 border-r border-[var(--border)] bg-[var(--card)] shadow-lg"
           >
             <SidebarContent
               pathname={pathname}
