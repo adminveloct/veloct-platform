@@ -138,6 +138,14 @@ enum DailyReportStatus {
   @@map("daily_report_status")
 }
 
+enum IntegrationJobStatus {
+  pending
+  succeeded
+  failed
+
+  @@map("integration_job_status")
+}
+
 // ============================================================
 // Fondasi: pengguna, peran, hak akses, audit
 // ============================================================
@@ -152,12 +160,14 @@ model User {
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  employee      Employee?
-  sessions      Session[]
-  accounts      Account[]
-  roles         UserRole[] @relation("UserRoles")
-  assignedRoles UserRole[] @relation("UserRoleAssigner")
-  auditLogs     AuditLog[]
+  employee             Employee?
+  sessions             Session[]
+  accounts             Account[]
+  roles                UserRole[]     @relation("UserRoles")
+  assignedRoles        UserRole[]     @relation("UserRoleAssigner")
+  auditLogs            AuditLog[]
+  deactivatedEmployees Employee[]     @relation("EmployeeDeactivator")
+  notifications        Notification[]
 
   @@map("user")
 }
@@ -251,6 +261,7 @@ model RolePermission {
 }
 
 model UserRole {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId       String   @map("user_id")
   roleId       String   @map("role_id") @db.Uuid
   divisionId   String?  @map("division_id") @db.Uuid
@@ -262,7 +273,9 @@ model UserRole {
   division   Division? @relation(fields: [divisionId], references: [id])
   assignedBy User?     @relation("UserRoleAssigner", fields: [assignedById], references: [id])
 
-  @@id([userId, roleId])
+  // NULLS NOT DISTINCT ditambahkan manual di migrasi agar peran tanpa divisi tidak bisa ganda.
+  @@unique([userId, roleId, divisionId])
+  @@index([roleId])
   @@map("user_role")
 }
 
@@ -271,7 +284,7 @@ model AuditLog {
   actorUserId String?  @map("actor_user_id")
   action      String   @db.VarChar(40)
   entityType  String   @map("entity_type") @db.VarChar(60)
-  entityId    String?  @map("entity_id") @db.Uuid
+  entityId    String?  @map("entity_id")
   oldValues   Json?    @map("old_values")
   newValues   Json?    @map("new_values")
   ipAddress   String?  @map("ip_address") @db.Inet
@@ -279,6 +292,7 @@ model AuditLog {
 
   actor User? @relation(fields: [actorUserId], references: [id])
 
+  @@index([entityType, entityId])
   @@map("audit_log")
 }
 
@@ -315,26 +329,30 @@ model Division {
 }
 
 model Employee {
-  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId         String         @unique @map("user_id")
-  employeeCode   String         @unique @map("employee_code") @db.VarChar(30)
-  fullName       String         @map("full_name") @db.VarChar(120)
-  phone          String?        @db.VarChar(30)
-  divisionId     String?        @map("division_id") @db.Uuid
-  positionId     String?        @map("position_id") @db.Uuid
-  managerId      String?        @map("manager_id") @db.Uuid
-  employmentType EmploymentType @map("employment_type")
-  joinDate       DateTime       @map("join_date") @db.Date
-  endDate        DateTime?      @map("end_date") @db.Date
-  status         EmployeeStatus @default(active)
-  customFields   Json?          @map("custom_fields")
-  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String         @unique @map("user_id")
+  employeeCode    String         @unique @map("employee_code") @db.VarChar(30)
+  fullName        String         @map("full_name") @db.VarChar(120)
+  phone           String?        @db.VarChar(30)
+  divisionId      String?        @map("division_id") @db.Uuid
+  positionId      String?        @map("position_id") @db.Uuid
+  managerId       String?        @map("manager_id") @db.Uuid
+  employmentType  EmploymentType @map("employment_type")
+  joinDate        DateTime       @map("join_date") @db.Date
+  endDate         DateTime?      @map("end_date") @db.Date
+  status          EmployeeStatus @default(active)
+  customFields    Json?          @map("custom_fields")
+  driveFolderId   String?        @map("drive_folder_id")
+  deactivatedAt   DateTime?      @map("deactivated_at") @db.Timestamptz(6)
+  deactivatedById String?        @map("deactivated_by")
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user     User      @relation(fields: [userId], references: [id])
-  division Division? @relation("DivisionMembers", fields: [divisionId], references: [id])
-  position Position? @relation(fields: [positionId], references: [id])
-  manager  Employee? @relation("EmployeeManager", fields: [managerId], references: [id])
+  user          User      @relation(fields: [userId], references: [id])
+  division      Division? @relation("DivisionMembers", fields: [divisionId], references: [id])
+  position      Position? @relation(fields: [positionId], references: [id])
+  manager       Employee? @relation("EmployeeManager", fields: [managerId], references: [id])
+  deactivatedBy User?     @relation("EmployeeDeactivator", fields: [deactivatedById], references: [id])
 
   reports              Employee[]             @relation("EmployeeManager")
   headedDivisions      Division[]             @relation("DivisionHead")
@@ -394,6 +412,7 @@ model AttendanceCorrection {
   requestedBy Employee   @relation("CorrectionRequester", fields: [requestedById], references: [id])
   reviewedBy  Employee?  @relation("CorrectionReviewer", fields: [reviewedById], references: [id])
 
+  @@index([attendanceId])
   @@map("attendance_correction")
 }
 
@@ -448,38 +467,42 @@ model LeaveType {
 }
 
 model LeaveRequest {
-  id            String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  employeeId    String             @map("employee_id") @db.Uuid
-  leaveTypeId   String             @map("leave_type_id") @db.Uuid
-  startDate     DateTime           @map("start_date") @db.Date
-  endDate       DateTime           @map("end_date") @db.Date
-  totalDays     Decimal            @map("total_days") @db.Decimal(4, 1)
-  reason        String?
-  attachmentUrl String?            @map("attachment_url")
-  status        LeaveRequestStatus @default(pending)
-  currentStep   Int                @default(1) @map("current_step") @db.SmallInt
-  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  id                    String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  employeeId            String             @map("employee_id") @db.Uuid
+  leaveTypeId           String             @map("leave_type_id") @db.Uuid
+  startDate             DateTime           @map("start_date") @db.Date
+  endDate               DateTime           @map("end_date") @db.Date
+  totalDays             Decimal            @map("total_days") @db.Decimal(4, 1)
+  reason                String?
+  attachmentUrl         String?            @map("attachment_url")
+  attachmentDriveFileId String?            @map("attachment_drive_file_id")
+  calendarEventId       String?            @map("calendar_event_id")
+  status                LeaveRequestStatus @default(pending)
+  currentStep           Int                @default(1) @map("current_step") @db.SmallInt
+  createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
 
   employee  Employee        @relation(fields: [employeeId], references: [id])
   leaveType LeaveType       @relation(fields: [leaveTypeId], references: [id])
   approvals LeaveApproval[]
 
+  @@index([employeeId, status])
   @@map("leave_request")
 }
 
 model LeaveApproval {
   id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   leaveRequestId String           @map("leave_request_id") @db.Uuid
-  approvalStepId String           @map("approval_step_id") @db.Uuid
+  approvalStepId String?          @map("approval_step_id") @db.Uuid
   approverId     String           @map("approver_id") @db.Uuid
   decision       ApprovalDecision
   note           String?
   decidedAt      DateTime         @default(now()) @map("decided_at") @db.Timestamptz(6)
 
-  leaveRequest LeaveRequest @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
-  approvalStep ApprovalStep @relation(fields: [approvalStepId], references: [id])
-  approver     Employee     @relation(fields: [approverId], references: [id])
+  leaveRequest LeaveRequest  @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
+  approvalStep ApprovalStep? @relation(fields: [approvalStepId], references: [id], onDelete: Restrict)
+  approver     Employee      @relation(fields: [approverId], references: [id])
 
+  @@index([leaveRequestId])
   @@map("leave_approval")
 }
 
@@ -638,4 +661,36 @@ model DailyReportItem {
   task        Task?       @relation(fields: [taskId], references: [id])
 
   @@map("daily_report_item")
+}
+
+// Notifikasi dan antrean integrasi Google
+
+model Notification {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  recipientId String    @map("recipient_id")
+  type        String    @db.VarChar(60)
+  title       String    @db.VarChar(200)
+  link        String?
+  readAt      DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  recipient User @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, readAt])
+  @@map("notification")
+}
+
+// Antrean Drive, Calendar, dan Gmail; dicoba ulang sampai 24 jam sejak created_at (NF-I-13).
+model IntegrationJob {
+  id          String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type        String               @db.VarChar(60)
+  payload     Json
+  status      IntegrationJobStatus @default(pending)
+  attempts    Int                  @default(0)
+  lastError   String?              @map("last_error")
+  nextRetryAt DateTime             @default(now()) @map("next_retry_at") @db.Timestamptz(6)
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([status, nextRetryAt])
+  @@map("integration_job")
 }
