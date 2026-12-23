@@ -7,6 +7,9 @@ import { prisma } from "@/lib/db";
 
 const DAY = 60 * 60 * 24;
 
+export const findEmployeeStatus = (userId: string) =>
+  prisma.employee.findUnique({ where: { userId }, select: { status: true } });
+
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: {
@@ -18,11 +21,9 @@ export const auth = betterAuth({
     session: {
       create: {
         before: async (session) => {
-          const allowed = await canStartSession(session.userId, (userId) =>
-            prisma.employee.findUnique({
-              where: { userId },
-              select: { status: true },
-            }),
+          const allowed = await canStartSession(
+            session.userId,
+            findEmployeeStatus,
           );
           if (!allowed) {
             throw new APIError("FORBIDDEN", {
