@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   title: "Atur password baru | Platform Internal VeloCT",
 };
 
+export const instant = false;
+
 export default async function AturPage({
   searchParams,
 }: {
