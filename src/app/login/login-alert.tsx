@@ -43,7 +43,7 @@ export const loginAlertMessages = {
   terlaluBanyakPercobaan: {
     variant: "warning",
     title: "Terlalu banyak percobaan",
-    description: "Coba lagi dalam 14:32, atau atur ulang password Anda.",
+    description: "Coba lagi beberapa menit lagi.",
   },
   akunDinonaktifkan: {
     variant: "error",

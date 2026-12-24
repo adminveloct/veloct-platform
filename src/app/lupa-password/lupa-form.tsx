@@ -9,6 +9,8 @@ export function LupaPasswordForm() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // TODO: setelah API reset password tersedia, panggil
+    // authClient.requestPasswordReset({ email }) sebelum navigasi.
     router.push("/lupa-password/terkirim");
   }
 

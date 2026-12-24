@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { MailCheckIcon } from "@/components/icons";
+import { LoginAlert } from "@/app/login/login-alert";
 import { StatusBadge } from "../status-badge";
 
 export const metadata: Metadata = {
@@ -16,11 +17,17 @@ export default function TerkirimPage() {
         <div className="space-y-2">
           <h1 className="text-3xl font-bold tracking-tight">Cek email Anda</h1>
           <p className="text-sm text-[var(--muted-foreground)]">
-            Jika email itu terdaftar, tautan atur ulang sudah kami kirim. Tautan
+            Jika email itu terdaftar, tautan atur ulang akan kami kirim. Tautan
             hanya berlaku sekali dan punya batas waktu.
           </p>
         </div>
       </div>
+
+      <LoginAlert
+        variant="info"
+        title="Atur ulang lewat email segera aktif"
+        description="Untuk sementara, hubungi Admin HR untuk reset password."
+      />
 
       <Link
         href="/login"
@@ -28,16 +35,6 @@ export default function TerkirimPage() {
       >
         Kembali ke halaman masuk
       </Link>
-
-      <p className="text-center text-sm text-[var(--muted-foreground)]">
-        Belum menerima?{" "}
-        <Link
-          href="/lupa-password/terkirim"
-          className="font-bold text-[var(--primitives-indigo-600)] hover:underline"
-        >
-          Kirim ulang tautan
-        </Link>
-      </p>
     </AuthShell>
   );
 }

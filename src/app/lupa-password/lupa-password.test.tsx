@@ -37,6 +37,16 @@ describe("AturPasswordForm", () => {
     });
   }
 
+  it("rejects passwords shorter than 8 characters", () => {
+    fillPasswords("abc12", "abc12");
+    fireEvent.click(screen.getByRole("button", { name: "Simpan password" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Password minimal 8 karakter",
+    );
+    expect(push).not.toHaveBeenCalled();
+  });
+
   it("shows an error when the passwords do not match", () => {
     fillPasswords("rahasia123", "beda123");
     fireEvent.click(screen.getByRole("button", { name: "Simpan password" }));
@@ -45,11 +55,16 @@ describe("AturPasswordForm", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("goes to the success page when the passwords match", () => {
+  it("shows an info banner instead of navigating when the passwords match", () => {
     fillPasswords("rahasia123", "rahasia123");
     fireEvent.click(screen.getByRole("button", { name: "Simpan password" }));
 
-    expect(push).toHaveBeenCalledWith("/lupa-password/berhasil");
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Atur ulang lewat email segera aktif",
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "hubungi Admin HR untuk reset password",
+    );
+    expect(push).not.toHaveBeenCalled();
   });
 });

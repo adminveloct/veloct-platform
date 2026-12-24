@@ -1,14 +1,19 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { EyeIcon, EyeOffIcon, LockIcon } from "@/components/icons";
+import { LoginAlert } from "@/app/login/login-alert";
+
+const infoAlert = {
+  title: "Atur ulang lewat email segera aktif",
+  description: "Untuk sementara, hubungi Admin HR untuk reset password.",
+};
 
 export function AturPasswordForm() {
-  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   const inputBorderClass = error
     ? "border-[var(--destructive)]"
@@ -21,18 +26,30 @@ export function AturPasswordForm() {
     const password = String(form.get("password"));
     const confirm = String(form.get("confirm"));
 
+    if (password.length < 8) {
+      setSubmitted(false);
+      setError("Password minimal 8 karakter.");
+      return;
+    }
+
     if (password !== confirm) {
+      setSubmitted(false);
       setError("Password tidak cocok. Periksa kembali kedua isian Anda.");
       return;
     }
 
+    // TODO: panggil authClient.resetPassword({ token, newPassword }) setelah
+    // API reset password tersedia, lalu router.push("/lupa-password/berhasil")
+    // hanya jika panggilan API sukses.
     setError(null);
-    router.push("/lupa-password/berhasil");
+    setSubmitted(true);
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {error ? (
+      {submitted ? (
+        <LoginAlert variant="info" {...infoAlert} />
+      ) : error ? (
         <div
           role="alert"
           className="rounded-xl bg-[var(--destructive-soft)] p-4 text-sm font-bold text-[var(--foreground)]"
@@ -53,6 +70,7 @@ export function AturPasswordForm() {
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
             required
+            minLength={8}
             placeholder="Masukkan password baru"
             className={`${fieldClassName} pr-10 pl-10`}
           />
@@ -83,6 +101,7 @@ export function AturPasswordForm() {
             type={showConfirm ? "text" : "password"}
             autoComplete="new-password"
             required
+            minLength={8}
             placeholder="Ketik ulang password baru"
             className={`${fieldClassName} pr-10 pl-10`}
           />

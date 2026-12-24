@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { ShieldCheckIcon } from "@/components/icons";
 import { AturPasswordForm } from "./atur-password-form";
@@ -8,7 +9,16 @@ export const metadata: Metadata = {
   title: "Atur password baru | Platform Internal VeloCT",
 };
 
-export default function AturPage() {
+export default async function AturPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string | string[] }>;
+}) {
+  const { token } = await searchParams;
+  if (typeof token !== "string" || !token) {
+    redirect("/lupa-password/tidak-berlaku");
+  }
+
   return (
     <AuthShell>
       <div className="space-y-4 text-center">
