@@ -9,5 +9,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|login|_next/static|_next/image|images/|favicon.ico).*)"],
+  matcher: [
+    "/((?!api/auth|login|lupa-password|_next/static|_next/image|images/|favicon.ico).*)",
+  ],
 };

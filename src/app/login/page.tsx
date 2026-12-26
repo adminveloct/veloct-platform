@@ -1,24 +1,29 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { auth } from "@/lib/auth";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
   title: "Masuk | Platform Internal VeloCT",
 };
 
-export default function LoginPage() {
+export const instant = false;
+
+export default async function LoginPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (session) redirect("/");
+
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-12">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="space-y-1 text-center">
-          <h1 className="text-xl font-semibold tracking-tight">
-            Masuk ke Platform Internal VeloCT
-          </h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
-            Gunakan email dan password akun Anda.
-          </p>
-        </div>
-        <LoginForm />
+    <AuthShell>
+      <div className="space-y-2 text-center">
+        <h1 className="text-3xl font-bold tracking-tight">Masuk</h1>
+        <p className="text-sm text-[var(--muted-foreground)]">
+          Gunakan email VeloCT dan password Anda.
+        </p>
       </div>
-    </main>
+      <LoginForm />
+    </AuthShell>
   );
 }

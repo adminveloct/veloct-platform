@@ -48,12 +48,12 @@ describe("LoginForm", () => {
     submit();
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Email atau password salah.",
+      "Email atau password salah",
     );
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("shows the server message for a deactivated account", async () => {
+  it("shows the warning for a deactivated account", async () => {
     signInEmail.mockResolvedValue({
       data: null,
       error: { status: 403, message: "Akun Anda sudah dinonaktifkan." },
@@ -62,7 +62,24 @@ describe("LoginForm", () => {
     submit();
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Akun Anda sudah dinonaktifkan.",
+      "Akun dinonaktifkan",
     );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Hubungi Admin HR bila ini keliru.",
+    );
+  });
+
+  it("toggles password visibility", () => {
+    render(<LoginForm />);
+    const input = screen.getByLabelText("Password") as HTMLInputElement;
+    expect(input.type).toBe("password");
+
+    fireEvent.click(screen.getByRole("button", { name: "Tampilkan password" }));
+    expect(input.type).toBe("text");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sembunyikan password" }),
+    );
+    expect(input.type).toBe("password");
   });
 });
