@@ -62,6 +62,7 @@ Sebuah tugas dianggap selesai bila:
 - Nama variabel, fungsi, dan file dalam bahasa Inggris.
 - Teks yang tampil ke pengguna dalam bahasa Indonesia.
 - Format kode mengikuti Prettier dan ESLint proyek.
+- Setiap route handler di `/api` wajib memanggil `requireApiUser()` atau `requirePermission()`, karena `/api` tidak dicek oleh `proxy.ts`. Lihat [docs/api-hak-akses.md](docs/api-hak-akses.md).
 
 ## Butuh bantuan?
 

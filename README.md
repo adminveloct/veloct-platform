@@ -70,6 +70,10 @@ npm run user:create -- nama@veloct.co.id "Nama Lengkap" SUPER_ADMIN
 
 Isi `BETTER_AUTH_SECRET` di `.env.local` dengan nilai acak, misalnya hasil `openssl rand -base64 32`.
 
+### Hak akses
+
+Endpoint peran dan izin, serta cara mengecek hak akses di kode server, ada di [docs/api-hak-akses.md](docs/api-hak-akses.md).
+
 ## Cara berkontribusi
 
 Baca [CONTRIBUTING.md](CONTRIBUTING.md) sebelum mulai mengerjakan tugas.
