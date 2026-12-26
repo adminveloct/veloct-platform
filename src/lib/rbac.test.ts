@@ -128,4 +128,44 @@ describe("can", () => {
     expect(can(a, "client.read", { projectId: "p1" })).toBe(true);
     expect(can(a, "client.read", { projectId: "p2" })).toBe(false);
   });
+
+  it("never lets a user approve their own request (F-I-16)", () => {
+    const self = { employeeId: "e1", divisionId: "d1" };
+    expect(
+      can(
+        access([["leave.approve", "division", ["d1"]]]),
+        "leave.approve",
+        self,
+      ),
+    ).toBe(false);
+    expect(can(access([["leave.approve", "all"]]), "leave.approve", self)).toBe(
+      false,
+    );
+    expect(
+      can(
+        access([["attendance.correction.approve", "all"]]),
+        "attendance.correction.approve",
+        self,
+      ),
+    ).toBe(false);
+    expect(
+      can(access([["leave.approve", "division", ["d1"]]]), "leave.approve", {
+        employeeId: "e2",
+        divisionId: "d1",
+      }),
+    ).toBe(true);
+  });
+
+  it("allows own data for scope own and read permissions only", () => {
+    const self = { employeeId: "e1" };
+    expect(
+      can(access([["daily_report.write", "own"]]), "daily_report.write", self),
+    ).toBe(true);
+    expect(
+      can(access([["employee.read", "project"]]), "employee.read", self),
+    ).toBe(true);
+    expect(can(access([["task.manage", "project"]]), "task.manage", self)).toBe(
+      false,
+    );
+  });
 });

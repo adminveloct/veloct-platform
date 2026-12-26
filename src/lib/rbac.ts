@@ -27,6 +27,7 @@ export interface Target {
   projectId?: string | null;
 }
 
+// shortcut: project dan division dianggap berurutan, padahal tidak sebanding; perbaiki sebelum CRM memakai keduanya.
 const rank = (scope: Scope) => SCOPES.indexOf(scope);
 
 // Scope terluas dari semua peran menang; cakupan divisi memakai divisi pada user_role, atau divisi karyawan bila kosong.
@@ -78,8 +79,12 @@ export function expandDivisions(
 export function can(access: Access, code: string, target?: Target): boolean {
   const grant = access.grants.get(code);
   if (!grant) return false;
-  if (!target || grant.scope === "all") return true;
-  if (access.employeeId && target.employeeId === access.employeeId) return true;
+  if (!target) return true;
+  const isSelf = !!access.employeeId && target.employeeId === access.employeeId;
+  // F-I-16: tidak ada yang boleh menyetujui pengajuannya sendiri, apa pun cakupannya.
+  if (isSelf && code.endsWith(".approve")) return false;
+  if (grant.scope === "all") return true;
+  if (isSelf && (grant.scope === "own" || code.endsWith(".read"))) return true;
   if (grant.scope === "division") {
     return !!target.divisionId && grant.divisionIds.has(target.divisionId);
   }

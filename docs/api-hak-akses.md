@@ -97,7 +97,7 @@ Mencabut peran. `divisionId` dikosongkan untuk peran yang tidak dibatasi divisi.
 
 ## Memakai hak akses di kode server
 
-`src/proxy.ts` hanya mengecek ada tidaknya cookie sesi dan tidak memeriksa `/api`. Setiap halaman, route handler, dan server action yang membaca atau mengubah data harus mengecek sendiri.
+`src/proxy.ts` hanya mengecek ada tidaknya cookie sesi, dan seluruh `/api` dikecualikan dari pengecekan itu. Karena itu setiap route handler baru di `/api` wajib memanggil `requireApiUser()` atau `requirePermission()` sebelum membaca atau mengubah data. Tanpa itu, route tersebut terbuka untuk siapa saja. Halaman dan server action juga harus mengecek sendiri.
 
 ```ts
 import { requirePermission, route } from "@/lib/api";
@@ -118,8 +118,10 @@ if (!can(access, "leave.approve", { employeeId, divisionId })) {
 }
 ```
 
-Data milik pengguna sendiri selalu lolos untuk izin apa pun yang ia pegang. Cakupan `division` mencakup sub-divisi, dan cakupan `project` memakai keanggotaan di `project_member`.
+Data milik pengguna sendiri lolos untuk izin dengan cakupan `own` dan untuk izin baca (`*.read`). Izin persetujuan (`*.approve`) selalu ditolak bila targetnya data pengguna itu sendiri, termasuk bagi pemegang cakupan `all` (F-I-16). Cakupan `division` mencakup sub-divisi, dan cakupan `project` memakai keanggotaan di `project_member`.
 
-Aturan yang tidak bergantung pada peran, misalnya pengaju tidak boleh menyetujui izinnya sendiri (F-I-16), ditulis di service modul masing-masing.
+Agar aturan F-I-16 berlaku, kirim `employeeId` milik pengaju sebagai target saat mengecek izin persetujuan. Aturan lain yang tidak bergantung pada peran ditulis di service modul masing-masing.
+
+Cakupan `project` dan `division` saat ini dibandingkan seolah berurutan. Kalau satu orang mendapat izin yang sama dengan cakupan `project` dari satu peran dan `division` dari peran lain, hanya `division` yang berlaku. Versi pertama belum memakai cakupan `project`, dan ini perlu diperbaiki sebelum modul CRM.
 
 Untuk halaman (Server Component), pakai `getCurrentUser()` dari `@/lib/session`. Fungsi ini mengalihkan ke `/login` bila sesi tidak valid.
