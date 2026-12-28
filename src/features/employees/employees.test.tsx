@@ -37,18 +37,18 @@ describe("EmployeeList", () => {
       screen.getByRole("heading", { name: "Data Karyawan" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("9 karyawan aktif, 1 nonaktif."),
+      screen.getByText("12 karyawan aktif, 1 nonaktif."),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("Rani Putri").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Hendra Wijaya").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Hendra Wibisono").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Putri Anggraini").length).toBeGreaterThan(0);
     expect(
-      screen.getAllByText("Menampilkan 1 sampai 8 dari 10").length,
+      screen.getAllByText("Menampilkan 1 sampai 8 dari 13").length,
     ).toBeGreaterThan(0);
     expect(screen.getAllByText("1/2").length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole("button", { name: "Halaman berikutnya" }));
     expect(screen.getAllByText("2/2").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Salsa Maharani").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Fikri Hidayat").length).toBeGreaterThan(0);
   });
 
   it("filters by search, division, employment type, and status", () => {
@@ -61,16 +61,16 @@ describe("EmployeeList", () => {
     fireEvent.change(screen.getByLabelText("Filter status akun"), {
       target: { value: "inactive" },
     });
-    expect(screen.getAllByText("Hendra Wijaya").length).toBeGreaterThan(0);
-    expect(screen.queryByText("Rani Putri")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Ayu Paramitha").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Hendra Wibisono")).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Filter status akun"), {
       target: { value: "all" },
     });
     fireEvent.change(screen.getByPlaceholderText("Cari nama atau email"), {
-      target: { value: "nadia.rahmawati" },
+      target: { value: "nina.maharani" },
     });
-    expect(screen.getAllByText("Nadia Rahmawati").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Nina Maharani").length).toBeGreaterThan(0);
     expect(
       screen.getAllByText("Menampilkan 1 sampai 1 dari 1").length,
     ).toBeGreaterThan(0);
@@ -83,7 +83,7 @@ describe("EmployeeList", () => {
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Reset filter" }));
-    expect(screen.getAllByText("Rani Putri").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Hendra Wibisono").length).toBeGreaterThan(0);
   });
 });
 
@@ -91,24 +91,24 @@ describe("EmployeeDetail", () => {
   it("renders profile cards, supports tab switching, and toggles status", () => {
     render(
       <EmployeeStoreProvider>
-        <EmployeeDetail employeeId="emp-001" />
+        <EmployeeDetail employeeId="emp-008" />
       </EmployeeStoreProvider>,
     );
 
     expect(
-      screen.getByRole("heading", { name: "Rani Putri" }),
+      screen.getByRole("heading", { name: "Putri Anggraini" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Data pribadi")).toBeInTheDocument();
     expect(screen.getByText("Folder Google Drive")).toBeInTheDocument();
-    expect(screen.getByText("Engineering / Web")).toBeInTheDocument();
-    expect(screen.getByText("Frontend Engineer")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Bima Pratama" })).toHaveAttribute(
+    expect(screen.getByText("Cloud AWS")).toBeInTheDocument();
+    expect(screen.getByText("Cloud Engineer")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Yoga Pratama" })).toHaveAttribute(
       "href",
-      "/employees/emp-002",
+      "/employees/emp-005",
     );
     expect(screen.getByRole("link", { name: "Ubah data" })).toHaveAttribute(
       "href",
-      "/employees/emp-001/edit",
+      "/employees/emp-008/edit",
     );
 
     fireEvent.click(screen.getByRole("tab", { name: "Kepegawaian" }));
@@ -120,7 +120,7 @@ describe("EmployeeDetail", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Nonaktifkan" }));
     const dialog = screen.getByRole("dialog", {
-      name: "Nonaktifkan Rani Putri?",
+      name: "Nonaktifkan Putri Anggraini?",
     });
     expect(dialog).toBeInTheDocument();
 
@@ -128,7 +128,7 @@ describe("EmployeeDetail", () => {
       within(dialog).getByRole("button", { name: "Nonaktifkan" }),
     );
     expect(
-      screen.queryByRole("dialog", { name: "Nonaktifkan Rani Putri?" }),
+      screen.queryByRole("dialog", { name: "Nonaktifkan Putri Anggraini?" }),
     ).not.toBeInTheDocument();
     expect(screen.getByText("Nonaktif")).toBeInTheDocument();
     expect(
@@ -153,7 +153,7 @@ describe("EmployeeEditForm", () => {
   it("validates required fields and conditional contract end date", () => {
     render(
       <EmployeeStoreProvider>
-        <EmployeeEditForm employeeId="emp-003" />
+        <EmployeeEditForm employeeId="emp-008" />
       </EmployeeStoreProvider>,
     );
 
@@ -182,9 +182,9 @@ describe("EmployeeEditForm", () => {
   it("saves updated employee data including employment type and role", () => {
     render(
       <EmployeeStoreProvider>
-        <EmployeeEditForm employeeId="emp-001" />
+        <EmployeeEditForm employeeId="emp-009" />
         <div data-testid="detail-view">
-          <EmployeeDetail employeeId="emp-001" />
+          <EmployeeDetail employeeId="emp-009" />
         </div>
       </EmployeeStoreProvider>,
     );
@@ -194,7 +194,7 @@ describe("EmployeeEditForm", () => {
     ).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/Nama lengkap/i), {
-      target: { value: "Rani Putri Santoso" },
+      target: { value: "Bayu Saputra Santoso" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Kontrak" }));
     fireEvent.change(screen.getByLabelText(/Tanggal berakhir kontrak/i), {
@@ -206,10 +206,10 @@ describe("EmployeeEditForm", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Simpan perubahan" }));
 
-    expect(mockPush).toHaveBeenCalledWith("/employees/emp-001");
+    expect(mockPush).toHaveBeenCalledWith("/employees/emp-009");
     const detailView = screen.getByTestId("detail-view");
     expect(
-      within(detailView).getByRole("heading", { name: "Rani Putri Santoso" }),
+      within(detailView).getByRole("heading", { name: "Bayu Saputra Santoso" }),
     ).toBeInTheDocument();
     expect(within(detailView).getAllByText("Kontrak").length).toBeGreaterThan(
       0,
@@ -236,7 +236,7 @@ describe("EmployeeForm (create mode)", () => {
       target: { value: "Bagus Ramadhan" },
     });
     fireEvent.change(screen.getByLabelText(/Email kerja/i), {
-      target: { value: "bagus.ramadhan@veloct.co.id" },
+      target: { value: "bagus.ramadhan@contoh.test" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Kontrak" }));
     fireEvent.change(screen.getByLabelText(/Tanggal mulai/i), {
@@ -246,17 +246,17 @@ describe("EmployeeForm (create mode)", () => {
       target: { value: "2027-07-03" },
     });
     fireEvent.change(screen.getByLabelText(/Divisi/i), {
-      target: { value: "div-design" },
+      target: { value: "div-tek-swe" },
     });
     fireEvent.change(screen.getByLabelText(/Jabatan/i), {
-      target: { value: "pos-uiux-intern" },
+      target: { value: "pos-lead-software" },
     });
     fireEvent.change(screen.getByLabelText(/Atasan langsung/i), {
-      target: { value: "emp-006" },
+      target: { value: "emp-002" },
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Simpan karyawan" }));
 
-    expect(mockPush).toHaveBeenCalledWith("/employees/emp-011");
+    expect(mockPush).toHaveBeenCalledWith("/employees/emp-014");
   });
 });

@@ -1,0 +1,714 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  AlertCircleIcon,
+  BuildingIcon,
+  CalendarIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  ClockIcon,
+  LaptopIcon,
+  LogInIcon,
+  LogOutIcon,
+  MapPinIcon,
+} from "@/components/icons";
+import {
+  getActiveClientProjects,
+  getProjectByCode,
+  getSampleEmployeeByCode,
+} from "@/lib/mock-data/veloct-sample";
+import { AttendanceStatusBadge, isMissingCheckout } from "./attendance-badges";
+import { useAttendanceStore } from "./attendance-store";
+import { DEMO_WEEK_DAYS } from "./mock-data";
+import {
+  formatDurationClock,
+  formatDurationShort,
+  formatTimeDot,
+  formatWorkDateLong,
+  formatWorkDateShort,
+  WORK_LOCATION_LABELS,
+  WORK_LOCATION_OPTIONS,
+  type AttendanceRecord,
+  type WorkLocation,
+} from "./types";
+
+function LocationIcon({ location }: { location: WorkLocation }) {
+  switch (location) {
+    case "office":
+      return <BuildingIcon className="h-5 w-5 shrink-0" />;
+    case "remote":
+      return <LaptopIcon className="h-5 w-5 shrink-0" />;
+    case "client_site":
+      return <MapPinIcon className="h-5 w-5 shrink-0" />;
+  }
+}
+
+export function AttendancePanel() {
+  const {
+    records,
+    activeEmployeeCode,
+    todayDate,
+    currentTime,
+    todayRecord,
+    checkIn,
+    checkOut,
+  } = useAttendanceStore();
+
+  const activeEmployee = getSampleEmployeeByCode(activeEmployeeCode);
+  const activeClientProjects = useMemo(() => getActiveClientProjects(), []);
+
+  const orderedClientProjects = useMemo(() => {
+    const mine = activeClientProjects.filter((project) =>
+      project.memberCodes.includes(activeEmployeeCode),
+    );
+    const others = activeClientProjects.filter(
+      (project) => !project.memberCodes.includes(activeEmployeeCode),
+    );
+    return { mine, others };
+  }, [activeClientProjects, activeEmployeeCode]);
+
+  const defaultProjectCode = orderedClientProjects.mine[0]?.code ?? "";
+
+  const [selectedLocation, setSelectedLocation] =
+    useState<WorkLocation>("office");
+  const [selectedProjectCode, setSelectedProjectCode] =
+    useState<string>(defaultProjectCode);
+  const [projectError, setProjectError] = useState<string | null>(null);
+  const [noteInput, setNoteInput] = useState("");
+
+  const myRecords = useMemo(
+    () =>
+      records
+        .filter((record) => record.employeeCode === activeEmployeeCode)
+        .sort((a, b) => b.workDate.localeCompare(a.workDate)),
+    [records, activeEmployeeCode],
+  );
+
+  const recentRecords = useMemo(
+    () =>
+      myRecords.filter((record) => record.workDate <= todayDate).slice(0, 4),
+    [myRecords, todayDate],
+  );
+
+  function handleSelectLocation(location: WorkLocation) {
+    setSelectedLocation(location);
+    setProjectError(null);
+    if (location === "client_site" && !selectedProjectCode) {
+      setSelectedProjectCode(defaultProjectCode);
+    }
+  }
+
+  function handleCheckIn() {
+    if (selectedLocation === "client_site" && !selectedProjectCode) {
+      setProjectError("Pilih proyek klien terlebih dahulu.");
+      return;
+    }
+
+    setProjectError(null);
+    checkIn({
+      workLocation: selectedLocation,
+      projectCode:
+        selectedLocation === "client_site" ? selectedProjectCode : null,
+      note: noteInput || null,
+    });
+    setNoteInput("");
+  }
+
+  const todayState: "not_started" | "working" | "completed" | "leave" =
+    !todayRecord
+      ? "not_started"
+      : todayRecord.status === "leave"
+        ? "leave"
+        : todayRecord.checkOutAt
+          ? "completed"
+          : "working";
+
+  const todayProject = todayRecord?.projectCode
+    ? getProjectByCode(todayRecord.projectCode)
+    : undefined;
+
+  const formattedTodayLong = formatWorkDateLong(todayDate);
+
+  function renderRecordSummary(record: AttendanceRecord) {
+    if (record.status === "leave") {
+      return (
+        <p className="text-sm text-[var(--muted-foreground)]">
+          {record.note ?? "Izin disetujui"}
+        </p>
+      );
+    }
+
+    if (isMissingCheckout(record, todayDate)) {
+      const locationLabel = record.workLocation
+        ? WORK_LOCATION_LABELS[record.workLocation]
+        : "-";
+      return (
+        <div className="space-y-0.5">
+          <p className="text-sm font-medium text-[var(--foreground)] tabular-nums">
+            {formatTimeDot(record.checkInAt)} · Belum check-out
+          </p>
+          <p className="text-xs text-[var(--muted-foreground)]">
+            {locationLabel}
+            {record.projectCode ? ` (${record.projectCode})` : ""}
+          </p>
+        </div>
+      );
+    }
+
+    const duration = formatDurationShort(record.checkInAt, record.checkOutAt);
+    const locationLabel = record.workLocation
+      ? WORK_LOCATION_LABELS[record.workLocation]
+      : "-";
+
+    return (
+      <div className="space-y-0.5">
+        <p className="text-sm font-medium text-[var(--foreground)] tabular-nums">
+          {formatTimeDot(record.checkInAt)} sampai{" "}
+          {formatTimeDot(record.checkOutAt)}
+        </p>
+        <p className="text-xs text-[var(--muted-foreground)]">
+          {locationLabel}
+          {record.projectCode ? ` (${record.projectCode})` : ""}
+          {duration ? ` · ${duration}` : ""}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-[1280px] space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-[32px] leading-tight font-bold tracking-tight text-[var(--foreground)]">
+          Presensi
+        </h1>
+        <p className="text-sm text-[var(--muted-foreground)]">
+          {formattedTodayLong}. Satu catatan per hari kerja.
+        </p>
+      </div>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(340px,1fr)]">
+        <section
+          aria-label="Presensi hari ini"
+          className="text-primary-foreground relative overflow-hidden rounded-2xl bg-[var(--primary)] p-6 sm:p-8"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-6 flex gap-6 overflow-hidden opacity-[0.07]"
+          >
+            <div className="bg-primary-foreground h-[140%] w-10 -translate-y-8 skew-x-[18deg]" />
+            <div className="bg-primary-foreground h-[140%] w-10 -translate-y-8 skew-x-[18deg]" />
+            <div className="bg-primary-foreground h-[140%] w-10 -translate-y-8 skew-x-[18deg]" />
+          </div>
+
+          <div className="relative z-10 space-y-6">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-primary-foreground/80 text-xs font-semibold tracking-wider uppercase">
+                Presensi Hari Ini
+              </p>
+
+              {todayState === "not_started" ? (
+                <span className="border-primary-foreground/40 text-primary-foreground inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold">
+                  <ClockIcon className="h-3.5 w-3.5" />
+                  <span>Belum check-in</span>
+                </span>
+              ) : null}
+
+              {todayState === "working" ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--success)] px-3 py-1 text-xs font-semibold text-[var(--success-foreground)]">
+                  <ClockIcon className="h-3.5 w-3.5" />
+                  <span>Sedang bekerja</span>
+                </span>
+              ) : null}
+
+              {todayState === "completed" ? (
+                <span className="bg-primary-foreground inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-[var(--primary)]">
+                  <CheckIcon className="h-3.5 w-3.5" />
+                  <span>Selesai</span>
+                </span>
+              ) : null}
+
+              {todayState === "leave" ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--secondary-subtle)] px-3 py-1 text-xs font-semibold text-[var(--secondary-subtle-foreground)]">
+                  <CalendarIcon className="h-3.5 w-3.5" />
+                  <span>Izin</span>
+                </span>
+              ) : null}
+            </div>
+
+            {todayState === "not_started" ? (
+              <>
+                <div className="space-y-1.5">
+                  <div className="flex items-baseline gap-2.5">
+                    <p className="text-5xl leading-none font-bold tracking-tight tabular-nums sm:text-[64px]">
+                      08.12
+                    </p>
+                    <span className="text-primary-foreground/85 text-base font-medium sm:text-lg">
+                      WIB
+                    </span>
+                  </div>
+                  <p className="text-primary-foreground/80 text-xs sm:text-sm">
+                    {formattedTodayLong}. Waktu dari server.
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  <p
+                    id="work-location-label"
+                    className="text-primary-foreground text-sm font-semibold"
+                  >
+                    Anda bekerja dari mana hari ini?
+                  </p>
+                  <div
+                    role="radiogroup"
+                    aria-labelledby="work-location-label"
+                    className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+                  >
+                    {WORK_LOCATION_OPTIONS.map((option) => {
+                      const isSelected = selectedLocation === option.value;
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          onClick={() => handleSelectLocation(option.value)}
+                          className={
+                            isSelected
+                              ? "bg-primary-foreground flex h-full flex-col items-start rounded-xl p-4 text-left text-[var(--foreground)] transition-colors"
+                              : "border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/15 flex h-full flex-col items-start rounded-xl border p-4 text-left transition-colors"
+                          }
+                        >
+                          <div className="flex w-full items-center justify-between gap-2">
+                            <span
+                              className={
+                                isSelected
+                                  ? "text-[var(--primary)]"
+                                  : "text-primary-foreground"
+                              }
+                            >
+                              <LocationIcon location={option.value} />
+                            </span>
+                            <span
+                              aria-hidden="true"
+                              className={
+                                isSelected
+                                  ? "flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-[var(--primary)] text-[var(--primary)]"
+                                  : "bg-primary-foreground/30 h-5 w-5 rounded-full"
+                              }
+                            >
+                              {isSelected ? (
+                                <CheckIcon className="h-3 w-3" />
+                              ) : null}
+                            </span>
+                          </div>
+                          <span className="mt-3 text-sm font-bold">
+                            {option.label}
+                          </span>
+                          <span
+                            className={
+                              isSelected
+                                ? "mt-0.5 text-xs text-[var(--muted-foreground)]"
+                                : "text-primary-foreground/80 mt-0.5 text-xs"
+                            }
+                          >
+                            {option.description}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {selectedLocation === "client_site" ? (
+                    <div className="bg-primary-foreground/12 space-y-1.5 rounded-xl p-4">
+                      <label
+                        htmlFor="client-project"
+                        className="text-primary-foreground flex items-center gap-1.5 text-xs font-semibold"
+                      >
+                        <span>Proyek klien</span>
+                        <span className="bg-primary-foreground/20 rounded px-1.5 py-0.5 text-[10px] uppercase">
+                          wajib
+                        </span>
+                      </label>
+                      <div className="relative">
+                        <select
+                          id="client-project"
+                          value={selectedProjectCode}
+                          onChange={(event) => {
+                            setSelectedProjectCode(event.target.value);
+                            setProjectError(null);
+                          }}
+                          aria-invalid={Boolean(projectError)}
+                          className="bg-primary-foreground w-full appearance-none rounded-lg border border-transparent py-2.5 pr-9 pl-3.5 text-sm font-medium text-[var(--foreground)] focus:outline-none"
+                        >
+                          <option value="">Pilih proyek klien</option>
+                          {orderedClientProjects.mine.length > 0 ? (
+                            <optgroup label="Proyek yang Anda ikuti">
+                              {orderedClientProjects.mine.map((project) => (
+                                <option key={project.code} value={project.code}>
+                                  {project.code} — {project.name} (
+                                  {project.sector})
+                                </option>
+                              ))}
+                            </optgroup>
+                          ) : null}
+                          {orderedClientProjects.others.length > 0 ? (
+                            <optgroup label="Proyek klien aktif lainnya">
+                              {orderedClientProjects.others.map((project) => (
+                                <option key={project.code} value={project.code}>
+                                  {project.code} — {project.name} (
+                                  {project.sector})
+                                </option>
+                              ))}
+                            </optgroup>
+                          ) : null}
+                        </select>
+                        <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[var(--muted-foreground)]" />
+                      </div>
+                      {projectError ? (
+                        <p
+                          role="alert"
+                          className="text-xs font-semibold text-[var(--warning-subtle)]"
+                        >
+                          {projectError}
+                        </p>
+                      ) : (
+                        <p className="text-primary-foreground/80 text-xs">
+                          Hanya proyek klien aktif (tanpa nama kota atau
+                          instansi).
+                        </p>
+                      )}
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={handleCheckIn}
+                    className="bg-primary-foreground inline-flex h-[52px] w-full items-center justify-center gap-2.5 rounded-lg px-4 text-[15px] font-semibold text-[var(--primary)] transition-colors hover:bg-[var(--accent)]"
+                  >
+                    <LogInIcon />
+                    <span>Check-in</span>
+                  </button>
+                  <p className="text-primary-foreground/80 text-xs">
+                    Waktu dicatat server. Lokasi GPS dan foto tidak direkam.
+                  </p>
+                </div>
+              </>
+            ) : null}
+
+            {todayState === "working" && todayRecord ? (
+              <>
+                <div className="space-y-2">
+                  <p className="text-primary-foreground/80 text-xs font-medium sm:text-sm">
+                    Durasi kerja hari ini
+                  </p>
+                  <div className="flex items-baseline gap-2.5">
+                    <p className="text-5xl leading-none font-bold tracking-tight tabular-nums sm:text-[64px]">
+                      {formatDurationClock(
+                        todayRecord.checkInAt ?? "08:12",
+                        currentTime,
+                      )}
+                    </p>
+                    <span className="text-primary-foreground/85 text-sm font-medium sm:text-base">
+                      jam:menit
+                    </span>
+                  </div>
+                </div>
+
+                <div className="bg-primary-foreground/12 grid grid-cols-3 gap-3 rounded-xl px-5 py-4">
+                  <div>
+                    <p className="text-primary-foreground/75 text-xs">Masuk</p>
+                    <p className="mt-1.5 text-lg font-bold tabular-nums">
+                      {formatTimeDot(todayRecord.checkInAt)}
+                    </p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-primary-foreground/75 text-xs">Lokasi</p>
+                    <p className="mt-1.5 truncate text-lg font-bold">
+                      {todayRecord.workLocation
+                        ? WORK_LOCATION_LABELS[todayRecord.workLocation]
+                        : "-"}
+                    </p>
+                    {todayProject ? (
+                      <p className="text-primary-foreground/80 truncate text-[11px]">
+                        {todayProject.code}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div>
+                    <p className="text-primary-foreground/75 text-xs">
+                      Sekarang
+                    </p>
+                    <p className="mt-1.5 text-lg font-bold tabular-nums">
+                      {formatTimeDot(currentTime)} WIB
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={checkOut}
+                    className="bg-primary-foreground inline-flex h-[52px] w-full items-center justify-center gap-2.5 rounded-lg px-4 text-[15px] font-semibold text-[var(--primary)] transition-colors hover:bg-[var(--accent)]"
+                  >
+                    <LogOutIcon />
+                    <span>Check-out</span>
+                  </button>
+                  <p className="text-primary-foreground/80 text-xs">
+                    Check-out sekali per hari. Setelah itu tombol tidak aktif.
+                  </p>
+                </div>
+              </>
+            ) : null}
+
+            {todayState === "completed" && todayRecord ? (
+              <>
+                <div className="space-y-2">
+                  <p className="text-primary-foreground/80 text-xs font-medium sm:text-sm">
+                    Total jam kerja
+                  </p>
+                  <p className="text-5xl leading-none font-bold tracking-tight tabular-nums sm:text-[64px]">
+                    {formatDurationShort(
+                      todayRecord.checkInAt,
+                      todayRecord.checkOutAt,
+                    ) ?? "-"}
+                  </p>
+                </div>
+
+                <div className="bg-primary-foreground/12 grid grid-cols-3 gap-3 rounded-xl px-5 py-4">
+                  <div>
+                    <p className="text-primary-foreground/75 text-xs">Masuk</p>
+                    <p className="mt-1.5 text-lg font-bold tabular-nums">
+                      {formatTimeDot(todayRecord.checkInAt)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-primary-foreground/75 text-xs">Pulang</p>
+                    <p className="mt-1.5 text-lg font-bold tabular-nums">
+                      {formatTimeDot(todayRecord.checkOutAt)}
+                    </p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-primary-foreground/75 text-xs">Lokasi</p>
+                    <p className="mt-1.5 truncate text-lg font-bold">
+                      {todayRecord.workLocation
+                        ? WORK_LOCATION_LABELS[todayRecord.workLocation]
+                        : "-"}
+                    </p>
+                    {todayProject ? (
+                      <p className="text-primary-foreground/80 truncate text-[11px]">
+                        {todayProject.code}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    disabled
+                    className="inline-flex h-[52px] w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-lg bg-[var(--muted)] px-4 text-[15px] font-semibold text-[var(--muted-foreground)]"
+                  >
+                    <CheckIcon className="h-[18px] w-[18px] shrink-0" />
+                    <span>Check-in dan Check-out sudah tercatat</span>
+                  </button>
+                  <p className="text-primary-foreground/80 text-xs">
+                    Satu catatan presensi tersimpan untuk hari ini. Hubungi
+                    Admin HR bila ada kekeliruan.
+                  </p>
+                </div>
+              </>
+            ) : null}
+
+            {todayState === "leave" && todayRecord ? (
+              <div className="space-y-2 py-4">
+                <p className="text-2xl font-bold">Izin disetujui hari ini</p>
+                <p className="text-primary-foreground/85 text-sm">
+                  {todayRecord.note ?? "Anda tidak perlu melakukan check-in."}
+                </p>
+              </div>
+            ) : null}
+          </div>
+        </section>
+
+        <div className="space-y-5">
+          <section
+            aria-label="Minggu ini"
+            className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-[var(--foreground)]">
+                Minggu ini
+              </h2>
+              <p className="text-xs text-[var(--muted-foreground)]">
+                4 sampai 8 Jan
+              </p>
+            </div>
+
+            <div className="mt-4 grid grid-cols-5 gap-1.5 text-center">
+              {DEMO_WEEK_DAYS.map((day) => {
+                const record = myRecords.find(
+                  (item) => item.workDate === day.date,
+                );
+                const isToday = day.date === todayDate;
+                const isFuture = day.date > todayDate;
+                const isLeave = record?.status === "leave";
+                const missingOut = record
+                  ? isMissingCheckout(record, todayDate)
+                  : false;
+                const isPresent =
+                  record && !isLeave && Boolean(record.checkInAt);
+
+                return (
+                  <div
+                    key={day.date}
+                    className={`flex flex-col items-center rounded-lg px-1 py-3 ${
+                      isToday ? "bg-[var(--accent)]" : ""
+                    }`}
+                  >
+                    <span
+                      className={`text-xs font-semibold ${
+                        isToday
+                          ? "text-[var(--primary)]"
+                          : isFuture
+                            ? "text-[var(--foreground)]"
+                            : "text-[var(--muted-foreground)]"
+                      }`}
+                    >
+                      {day.dayLabel}
+                    </span>
+
+                    <div className="mt-3 flex h-12 items-center justify-center">
+                      {isPresent ? (
+                        <span
+                          aria-hidden="true"
+                          className="h-10 w-4 skew-x-[16deg] bg-[var(--primary)]"
+                        />
+                      ) : isLeave ? (
+                        <span
+                          aria-hidden="true"
+                          className="h-10 w-4 skew-x-[16deg] border-[1.5px] border-[var(--secondary)] bg-transparent"
+                        />
+                      ) : isToday ? (
+                        <span aria-hidden="true" className="h-10 w-4" />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="h-10 w-4 skew-x-[16deg] bg-[var(--muted)]"
+                        />
+                      )}
+                    </div>
+
+                    <div className="mt-1.5 flex h-4 items-center justify-center">
+                      {missingOut ? (
+                        <AlertCircleIcon className="h-3.5 w-3.5 text-[var(--warning-subtle-foreground)]" />
+                      ) : isPresent ? (
+                        <CheckIcon className="h-3.5 w-3.5 text-[var(--primary)]" />
+                      ) : isLeave ? (
+                        <CalendarIcon className="h-3.5 w-3.5 text-[var(--secondary)]" />
+                      ) : null}
+                    </div>
+
+                    <span className="mt-1 text-sm font-bold text-[var(--foreground)] tabular-nums">
+                      {day.dayNumber}
+                    </span>
+                    <span
+                      className={`mt-0.5 text-[11px] font-medium ${
+                        isToday && !record
+                          ? "text-[var(--primary)]"
+                          : missingOut
+                            ? "text-[var(--warning-subtle-foreground)]"
+                            : "text-[var(--muted-foreground)]"
+                      }`}
+                    >
+                      {missingOut
+                        ? "Belum pulang"
+                        : isPresent
+                          ? "Hadir"
+                          : isLeave
+                            ? "Izin"
+                            : isToday
+                              ? "Hari ini"
+                              : isFuture
+                                ? ""
+                                : "-"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[var(--muted-foreground)]">
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-full bg-[var(--primary)]"
+                />
+                <span>Hadir</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-full border-[1.5px] border-[var(--secondary)]"
+                />
+                <span>Izin</span>
+              </span>
+            </div>
+          </section>
+
+          <section
+            aria-label="Riwayat terakhir"
+            className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-[var(--foreground)]">
+                Riwayat terakhir
+              </h2>
+              <button
+                type="button"
+                disabled
+                title="Halaman Riwayat Kehadiran akan tersedia di menu terpisah"
+                className="inline-flex cursor-not-allowed items-center gap-0.5 text-xs font-semibold text-[var(--primary)] opacity-75"
+              >
+                <span>Semua riwayat</span>
+                <ChevronRightIcon className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {recentRecords.length === 0 ? (
+              <p className="mt-4 text-sm text-[var(--muted-foreground)]">
+                Belum ada catatan presensi untuk{" "}
+                {activeEmployee?.fullName ?? activeEmployeeCode}.
+              </p>
+            ) : (
+              <ul className="mt-3 divide-y divide-[var(--border)]">
+                {recentRecords.map((record) => (
+                  <li
+                    key={record.id}
+                    className="flex items-center justify-between gap-3 py-3 first:pt-2 last:pb-1"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="w-[88px] shrink-0 text-xs font-semibold whitespace-nowrap text-[var(--foreground)] sm:w-[96px]">
+                        {formatWorkDateShort(record.workDate)}
+                      </span>
+                      <div className="min-w-0">
+                        {renderRecordSummary(record)}
+                      </div>
+                    </div>
+                    <AttendanceStatusBadge
+                      record={record}
+                      todayDate={todayDate}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

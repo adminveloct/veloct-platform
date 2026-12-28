@@ -437,7 +437,7 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
               </div>
             </div>
 
-            <div className="mt-6 rounded-xl bg-[var(--secondary)] px-5 py-5 dark:bg-zinc-900">
+            <div className="mt-6 rounded-xl bg-[var(--muted)] px-5 py-5 dark:bg-zinc-900">
               <ul className="space-y-3 text-[15px] leading-relaxed text-[var(--primitives-neutral-700)] dark:text-zinc-300">
                 <li className="flex items-start gap-3">
                   <LogOutIcon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primitives-neutral-700)] dark:text-zinc-300" />

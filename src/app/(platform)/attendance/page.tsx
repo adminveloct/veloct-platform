@@ -1,10 +1,10 @@
-import { PagePlaceholder } from "@/components/layout/page-placeholder";
+import { AttendancePanel } from "@/features/attendance/attendance-panel";
+import { AttendanceStoreProvider } from "@/features/attendance/attendance-store";
 
 export default function AttendancePage() {
   return (
-    <PagePlaceholder
-      title="Presensi"
-      description="Halaman presensi karyawan. Masih dalam pengembangan."
-    />
+    <AttendanceStoreProvider>
+      <AttendancePanel />
+    </AttendanceStoreProvider>
   );
 }
