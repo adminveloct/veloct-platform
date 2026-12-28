@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline/promises";
+import { Writable } from "node:stream";
 import { hashPassword } from "better-auth/crypto";
 import pg from "pg";
 
@@ -11,8 +12,35 @@ if (!email || !name) {
   process.exit(1);
 }
 
-const rl = createInterface({ input: process.stdin, output: process.stdout });
-const password = await rl.question("Password (min. 8 karakter): ");
+if (!process.env.DATABASE_URL) {
+  console.error("DATABASE_URL belum diisi.");
+  process.exit(1);
+}
+const { host, pathname } = new URL(process.env.DATABASE_URL);
+console.log(`Database tujuan: ${host}${pathname}`);
+
+// Output readline dibuang supaya password tidak tampil di terminal.
+const rl = createInterface({
+  input: process.stdin,
+  output: new Writable({ write: (_chunk, _encoding, done) => done() }),
+  terminal: process.stdin.isTTY,
+});
+async function askHidden(label) {
+  process.stdout.write(label);
+  const answer = await rl.question("");
+  process.stdout.write("\n");
+  return answer;
+}
+rl.on("SIGINT", () => process.exit(130));
+
+const password = await askHidden("Password (min. 8 karakter): ");
+if (
+  process.stdin.isTTY &&
+  password !== (await askHidden("Ulangi password: "))
+) {
+  console.error("Password tidak sama.");
+  process.exit(1);
+}
 rl.close();
 if (password.length < 8) {
   console.error("Password minimal 8 karakter.");
