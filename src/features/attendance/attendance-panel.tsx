@@ -5,6 +5,7 @@ import {
   AlertCircleIcon,
   BuildingIcon,
   CalendarIcon,
+  CheckCircleIcon,
   CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
@@ -13,6 +14,7 @@ import {
   LogInIcon,
   LogOutIcon,
   MapPinIcon,
+  RadioDotIcon,
 } from "@/components/icons";
 import {
   getActiveClientProjects,
@@ -37,11 +39,11 @@ import {
 function LocationIcon({ location }: { location: WorkLocation }) {
   switch (location) {
     case "office":
-      return <BuildingIcon className="h-5 w-5 shrink-0" />;
+      return <BuildingIcon className="h-6 w-6 shrink-0" />;
     case "remote":
-      return <LaptopIcon className="h-5 w-5 shrink-0" />;
+      return <LaptopIcon className="h-6 w-6 shrink-0" />;
     case "client_site":
-      return <MapPinIcon className="h-5 w-5 shrink-0" />;
+      return <MapPinIcon className="h-6 w-6 shrink-0" />;
   }
 }
 
@@ -290,18 +292,11 @@ export function AttendancePanel() {
                             >
                               <LocationIcon location={option.value} />
                             </span>
-                            <span
-                              aria-hidden="true"
-                              className={
-                                isSelected
-                                  ? "flex h-5 w-5 items-center justify-center rounded-full border-[1.5px] border-[var(--primary)] text-[var(--primary)]"
-                                  : "bg-primary-foreground/30 h-5 w-5 rounded-full"
-                              }
-                            >
-                              {isSelected ? (
-                                <CheckIcon className="h-3 w-3" />
-                              ) : null}
-                            </span>
+                            {isSelected ? (
+                              <CheckCircleIcon className="h-5 w-5 shrink-0 text-[var(--primary)]" />
+                            ) : (
+                              <RadioDotIcon className="text-primary-foreground/50 h-[18px] w-[18px] shrink-0" />
+                            )}
                           </div>
                           <span className="mt-3 text-sm font-bold">
                             {option.label}
@@ -389,7 +384,7 @@ export function AttendancePanel() {
                     onClick={handleCheckIn}
                     className="bg-primary-foreground inline-flex h-[52px] w-full items-center justify-center gap-2.5 rounded-lg px-4 text-[15px] font-semibold text-[var(--primary)] transition-colors hover:bg-[var(--accent)]"
                   >
-                    <LogInIcon />
+                    <LogInIcon className="h-5 w-5 shrink-0" />
                     <span>Check-in</span>
                   </button>
                   <p className="text-primary-foreground/80 text-xs">
@@ -454,7 +449,7 @@ export function AttendancePanel() {
                     onClick={checkOut}
                     className="bg-primary-foreground inline-flex h-[52px] w-full items-center justify-center gap-2.5 rounded-lg px-4 text-[15px] font-semibold text-[var(--primary)] transition-colors hover:bg-[var(--accent)]"
                   >
-                    <LogOutIcon />
+                    <LogOutIcon className="h-5 w-5 shrink-0" />
                     <span>Check-out</span>
                   </button>
                   <p className="text-primary-foreground/80 text-xs">
@@ -550,11 +545,11 @@ export function AttendancePanel() {
 
             <div className="mt-4 grid grid-cols-5 gap-1.5 text-center">
               {DEMO_WEEK_DAYS.map((day) => {
-                const record = myRecords.find(
-                  (item) => item.workDate === day.date,
-                );
                 const isToday = day.date === todayDate;
                 const isFuture = day.date > todayDate;
+                const record = isFuture
+                  ? undefined
+                  : myRecords.find((item) => item.workDate === day.date);
                 const isLeave = record?.status === "leave";
                 const missingOut = record
                   ? isMissingCheckout(record, todayDate)
@@ -565,7 +560,7 @@ export function AttendancePanel() {
                 return (
                   <div
                     key={day.date}
-                    className={`flex flex-col items-center rounded-lg px-1 py-3 ${
+                    className={`flex flex-col items-center rounded-xl px-1 py-3 ${
                       isToday ? "bg-[var(--accent)]" : ""
                     }`}
                   >
@@ -573,9 +568,7 @@ export function AttendancePanel() {
                       className={`text-xs font-semibold ${
                         isToday
                           ? "text-[var(--primary)]"
-                          : isFuture
-                            ? "text-[var(--foreground)]"
-                            : "text-[var(--muted-foreground)]"
+                          : "text-[var(--muted-foreground)]"
                       }`}
                     >
                       {day.dayLabel}
@@ -585,19 +578,19 @@ export function AttendancePanel() {
                       {isPresent ? (
                         <span
                           aria-hidden="true"
-                          className="h-10 w-4 skew-x-[16deg] bg-[var(--primary)]"
+                          className="h-11 w-[18px] skew-x-[16deg] bg-[var(--primary)]"
                         />
                       ) : isLeave ? (
                         <span
                           aria-hidden="true"
-                          className="h-10 w-4 skew-x-[16deg] border-[1.5px] border-[var(--secondary)] bg-transparent"
+                          className="h-11 w-[18px] skew-x-[16deg] border-[1.5px] border-[var(--secondary)] bg-[var(--secondary-subtle)]"
                         />
                       ) : isToday ? (
-                        <span aria-hidden="true" className="h-10 w-4" />
+                        <span aria-hidden="true" className="h-11 w-[18px]" />
                       ) : (
                         <span
                           aria-hidden="true"
-                          className="h-10 w-4 skew-x-[16deg] bg-[var(--muted)]"
+                          className="h-11 w-[18px] skew-x-[16deg] bg-[var(--muted)]"
                         />
                       )}
                     </div>
@@ -674,7 +667,7 @@ export function AttendancePanel() {
                 className="inline-flex cursor-not-allowed items-center gap-0.5 text-xs font-semibold text-[var(--primary)] opacity-75"
               >
                 <span>Semua riwayat</span>
-                <ChevronRightIcon className="h-3.5 w-3.5" />
+                <ChevronRightIcon className="h-4 w-4 shrink-0" />
               </button>
             </div>
 

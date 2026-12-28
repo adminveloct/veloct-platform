@@ -220,5 +220,11 @@ describe("AttendancePanel", () => {
     expect(
       screen.getByRole("button", { name: /Semua riwayat/i }),
     ).toBeDisabled();
+
+    // Hari masa depan (Jum 8 Jan) belum dijalani sehingga tidak tampil sebagai Hadir.
+    const weekCard = screen.getByRole("region", { name: "Minggu ini" });
+    const fridayCell = within(weekCard).getByText("Jum").parentElement;
+    expect(fridayCell).not.toBeNull();
+    expect(within(fridayCell!).queryByText("Hadir")).not.toBeInTheDocument();
   });
 });
