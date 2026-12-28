@@ -12,6 +12,7 @@ import {
   HomeIcon,
   LayersIcon,
   UsersIcon,
+  XIcon,
 } from "@/components/icons";
 import { NAVIGATION_ITEMS, isNavItemActive } from "@/config/navigation";
 
@@ -25,9 +26,6 @@ interface SidebarProps {
 interface SidebarContentProps {
   pathname: string | null;
   onNavigate?: () => void;
-  showCloseButton?: boolean;
-  onClose?: () => void;
-  closeButtonRef?: RefObject<HTMLButtonElement | null>;
   userMenu?: ReactNode;
 }
 
@@ -70,16 +68,11 @@ function NavItemIcon({ href }: { href: string }) {
 function SidebarContent({
   pathname,
   onNavigate,
-  showCloseButton = false,
-  onClose,
-  closeButtonRef,
   userMenu,
 }: SidebarContentProps) {
   return (
     <div className="flex h-full flex-col bg-[var(--card)]">
-      <div
-        className={`flex items-center px-5 pt-5 pb-4 ${showCloseButton ? "justify-between" : "justify-center"}`}
-      >
+      <div className="flex items-center justify-center px-5 pt-5 pb-4">
         <Link
           href="/"
           onClick={onNavigate}
@@ -88,17 +81,6 @@ function SidebarContent({
         >
           <VeloctBrandMark />
         </Link>
-
-        {showCloseButton && onClose ? (
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={onClose}
-            className="rounded-md border border-[var(--border)] px-2.5 py-1 text-xs font-medium text-[var(--primitives-neutral-700)] hover:bg-[var(--primitives-neutral-100)] dark:text-zinc-300 dark:hover:bg-zinc-800"
-          >
-            Tutup
-          </button>
-        ) : null}
       </div>
 
       <nav
@@ -190,12 +172,18 @@ export function Sidebar({
             <SidebarContent
               pathname={pathname}
               onNavigate={onCloseMobile}
-              showCloseButton
-              onClose={onCloseMobile}
-              closeButtonRef={closeButtonRef}
               userMenu={userMenu}
             />
           </aside>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onCloseMobile}
+            aria-label="Tutup"
+            className="fixed top-4 left-[272px] z-50 flex h-11 w-11 items-center justify-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/55"
+          >
+            <XIcon className="h-11 w-11" />
+          </button>
         </div>
       ) : null}
     </>

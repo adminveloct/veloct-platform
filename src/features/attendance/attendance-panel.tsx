@@ -148,10 +148,10 @@ export function AttendancePanel() {
         : "-";
       return (
         <div className="space-y-0.5">
-          <p className="text-sm font-medium text-[var(--foreground)] tabular-nums">
+          <p className="text-[13px] font-medium whitespace-nowrap text-[var(--foreground)] tabular-nums sm:text-sm">
             {formatTimeDot(record.checkInAt)} · Belum check-out
           </p>
-          <p className="text-xs text-[var(--muted-foreground)]">
+          <p className="truncate text-xs text-[var(--muted-foreground)]">
             {locationLabel}
             {record.projectCode ? ` (${record.projectCode})` : ""}
           </p>
@@ -166,11 +166,11 @@ export function AttendancePanel() {
 
     return (
       <div className="space-y-0.5">
-        <p className="text-sm font-medium text-[var(--foreground)] tabular-nums">
+        <p className="text-[13px] font-medium whitespace-nowrap text-[var(--foreground)] tabular-nums sm:text-sm">
           {formatTimeDot(record.checkInAt)} sampai{" "}
           {formatTimeDot(record.checkOutAt)}
         </p>
-        <p className="text-xs text-[var(--muted-foreground)]">
+        <p className="truncate text-xs text-[var(--muted-foreground)]">
           {locationLabel}
           {record.projectCode ? ` (${record.projectCode})` : ""}
           {duration ? ` · ${duration}` : ""}
@@ -193,7 +193,7 @@ export function AttendancePanel() {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(340px,1fr)]">
         <section
           aria-label="Presensi hari ini"
-          className="text-primary-foreground relative overflow-hidden rounded-2xl bg-[var(--primary)] p-6 sm:p-8"
+          className="text-primary-foreground relative overflow-hidden rounded-2xl bg-[var(--primary)] p-5 sm:p-8"
         >
           <div
             aria-hidden="true"
@@ -205,34 +205,34 @@ export function AttendancePanel() {
           </div>
 
           <div className="relative z-10 space-y-6">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-primary-foreground/80 text-xs font-semibold tracking-wider uppercase">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-primary-foreground/80 text-[11px] font-semibold tracking-wider whitespace-nowrap uppercase sm:text-xs">
                 Presensi Hari Ini
               </p>
 
               {todayState === "not_started" ? (
-                <span className="border-primary-foreground/40 text-primary-foreground inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold">
+                <span className="border-primary-foreground/40 text-primary-foreground inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap">
                   <ClockIcon className="h-3.5 w-3.5" />
                   <span>Belum check-in</span>
                 </span>
               ) : null}
 
               {todayState === "working" ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--success)] px-3 py-1 text-xs font-semibold text-[var(--success-foreground)]">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--success)] px-3 py-1 text-xs font-semibold whitespace-nowrap text-[var(--success-foreground)]">
                   <ClockIcon className="h-3.5 w-3.5" />
                   <span>Sedang bekerja</span>
                 </span>
               ) : null}
 
               {todayState === "completed" ? (
-                <span className="bg-primary-foreground inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-[var(--primary)]">
+                <span className="bg-primary-foreground inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap text-[var(--primary)]">
                   <CheckIcon className="h-3.5 w-3.5" />
                   <span>Selesai</span>
                 </span>
               ) : null}
 
               {todayState === "leave" ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--secondary-subtle)] px-3 py-1 text-xs font-semibold text-[var(--secondary-subtle-foreground)]">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--secondary-subtle)] px-3 py-1 text-xs font-semibold whitespace-nowrap text-[var(--secondary-subtle-foreground)]">
                   <CalendarIcon className="h-3.5 w-3.5" />
                   <span>Izin</span>
                 </span>
@@ -278,37 +278,37 @@ export function AttendancePanel() {
                           onClick={() => handleSelectLocation(option.value)}
                           className={
                             isSelected
-                              ? "bg-primary-foreground flex h-full flex-col items-start rounded-xl p-4 text-left text-[var(--foreground)] transition-colors"
-                              : "border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/15 flex h-full flex-col items-start rounded-xl border p-4 text-left transition-colors"
+                              ? "bg-primary-foreground grid h-full grid-cols-[auto_1fr_auto] items-center gap-x-3.5 rounded-xl px-4 py-3.5 text-left text-[var(--foreground)] transition-colors sm:grid-cols-[1fr_auto] sm:items-start sm:gap-x-2 sm:p-4"
+                              : "border-primary-foreground/25 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/15 grid h-full grid-cols-[auto_1fr_auto] items-center gap-x-3.5 rounded-xl border px-4 py-3.5 text-left transition-colors sm:grid-cols-[1fr_auto] sm:items-start sm:gap-x-2 sm:p-4"
                           }
                         >
-                          <div className="flex w-full items-center justify-between gap-2">
-                            <span
-                              className={
-                                isSelected
-                                  ? "text-[var(--primary)]"
-                                  : "text-primary-foreground"
-                              }
-                            >
-                              <LocationIcon location={option.value} />
-                            </span>
+                          <span
+                            className={`row-span-2 self-center sm:col-start-1 sm:row-span-1 sm:row-start-1 sm:self-start ${
+                              isSelected
+                                ? "text-[var(--primary)]"
+                                : "text-primary-foreground"
+                            }`}
+                          >
+                            <LocationIcon location={option.value} />
+                          </span>
+                          <span className="col-start-2 row-start-1 text-sm font-bold sm:col-span-2 sm:col-start-1 sm:row-start-2 sm:mt-3">
+                            {option.label}
+                          </span>
+                          <span
+                            className={`col-start-2 row-start-2 text-xs sm:col-span-2 sm:col-start-1 sm:row-start-3 sm:mt-0.5 ${
+                              isSelected
+                                ? "text-[var(--muted-foreground)]"
+                                : "text-primary-foreground/80"
+                            }`}
+                          >
+                            {option.description}
+                          </span>
+                          <span className="col-start-3 row-span-2 row-start-1 self-center sm:col-start-2 sm:row-span-1 sm:row-start-1 sm:self-start sm:justify-self-end">
                             {isSelected ? (
                               <CheckCircleIcon className="h-5 w-5 shrink-0 text-[var(--primary)]" />
                             ) : (
                               <RadioDotIcon className="text-primary-foreground/50 h-[18px] w-[18px] shrink-0" />
                             )}
-                          </div>
-                          <span className="mt-3 text-sm font-bold">
-                            {option.label}
-                          </span>
-                          <span
-                            className={
-                              isSelected
-                                ? "mt-0.5 text-xs text-[var(--muted-foreground)]"
-                                : "text-primary-foreground/80 mt-0.5 text-xs"
-                            }
-                          >
-                            {option.description}
                           </span>
                         </button>
                       );
@@ -413,16 +413,16 @@ export function AttendancePanel() {
                   </div>
                 </div>
 
-                <div className="bg-primary-foreground/12 grid grid-cols-3 gap-3 rounded-xl px-5 py-4">
+                <div className="bg-primary-foreground/12 grid grid-cols-3 gap-2 rounded-xl px-3.5 py-3.5 sm:gap-3 sm:px-5 sm:py-4">
                   <div>
                     <p className="text-primary-foreground/75 text-xs">Masuk</p>
-                    <p className="mt-1.5 text-lg font-bold tabular-nums">
+                    <p className="mt-1.5 text-[15px] leading-snug font-bold whitespace-nowrap tabular-nums sm:text-lg">
                       {formatTimeDot(todayRecord.checkInAt)}
                     </p>
                   </div>
                   <div className="min-w-0">
                     <p className="text-primary-foreground/75 text-xs">Lokasi</p>
-                    <p className="mt-1.5 truncate text-lg font-bold">
+                    <p className="mt-1.5 truncate text-[15px] leading-snug font-bold sm:text-lg">
                       {todayRecord.workLocation
                         ? WORK_LOCATION_LABELS[todayRecord.workLocation]
                         : "-"}
@@ -437,7 +437,7 @@ export function AttendancePanel() {
                     <p className="text-primary-foreground/75 text-xs">
                       Sekarang
                     </p>
-                    <p className="mt-1.5 text-lg font-bold tabular-nums">
+                    <p className="mt-1.5 text-[15px] leading-snug font-bold whitespace-nowrap tabular-nums sm:text-lg">
                       {formatTimeDot(currentTime)} WIB
                     </p>
                   </div>
@@ -473,22 +473,22 @@ export function AttendancePanel() {
                   </p>
                 </div>
 
-                <div className="bg-primary-foreground/12 grid grid-cols-3 gap-3 rounded-xl px-5 py-4">
+                <div className="bg-primary-foreground/12 grid grid-cols-3 gap-2 rounded-xl px-3.5 py-3.5 sm:gap-3 sm:px-5 sm:py-4">
                   <div>
                     <p className="text-primary-foreground/75 text-xs">Masuk</p>
-                    <p className="mt-1.5 text-lg font-bold tabular-nums">
+                    <p className="mt-1.5 text-[15px] leading-snug font-bold whitespace-nowrap tabular-nums sm:text-lg">
                       {formatTimeDot(todayRecord.checkInAt)}
                     </p>
                   </div>
                   <div>
                     <p className="text-primary-foreground/75 text-xs">Pulang</p>
-                    <p className="mt-1.5 text-lg font-bold tabular-nums">
+                    <p className="mt-1.5 text-[15px] leading-snug font-bold whitespace-nowrap tabular-nums sm:text-lg">
                       {formatTimeDot(todayRecord.checkOutAt)}
                     </p>
                   </div>
                   <div className="min-w-0">
                     <p className="text-primary-foreground/75 text-xs">Lokasi</p>
-                    <p className="mt-1.5 truncate text-lg font-bold">
+                    <p className="mt-1.5 truncate text-[15px] leading-snug font-bold sm:text-lg">
                       {todayRecord.workLocation
                         ? WORK_LOCATION_LABELS[todayRecord.workLocation]
                         : "-"}
@@ -505,7 +505,7 @@ export function AttendancePanel() {
                   <button
                     type="button"
                     disabled
-                    className="inline-flex h-[52px] w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-lg bg-[var(--muted)] px-4 text-[15px] font-semibold text-[var(--muted-foreground)]"
+                    className="inline-flex h-[52px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-[var(--muted)] px-3 text-[13px] leading-tight font-semibold text-[var(--muted-foreground)] sm:gap-2.5 sm:px-4 sm:text-[15px]"
                   >
                     <CheckIcon className="h-[18px] w-[18px] shrink-0" />
                     <span>Check-in dan Check-out sudah tercatat</span>
@@ -532,7 +532,7 @@ export function AttendancePanel() {
         <div className="space-y-5">
           <section
             aria-label="Minggu ini"
-            className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5"
+            className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-bold text-[var(--foreground)]">
@@ -654,7 +654,7 @@ export function AttendancePanel() {
 
           <section
             aria-label="Riwayat terakhir"
-            className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5"
+            className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-bold text-[var(--foreground)]">
@@ -681,10 +681,10 @@ export function AttendancePanel() {
                 {recentRecords.map((record) => (
                   <li
                     key={record.id}
-                    className="flex items-center justify-between gap-3 py-3 first:pt-2 last:pb-1"
+                    className="flex items-center justify-between gap-2.5 py-3 first:pt-2 last:pb-1 sm:gap-3"
                   >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="w-[88px] shrink-0 text-xs font-semibold whitespace-nowrap text-[var(--foreground)] sm:w-[96px]">
+                    <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                      <span className="w-[78px] shrink-0 text-xs font-semibold whitespace-nowrap text-[var(--foreground)] sm:w-[96px]">
                         {formatWorkDateShort(record.workDate)}
                       </span>
                       <div className="min-w-0">
