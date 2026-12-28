@@ -102,7 +102,7 @@ function SidebarContent({
                   aria-current={isActive ? "page" : undefined}
                   className={
                     isActive
-                      ? "flex items-center justify-between gap-3 rounded-lg bg-[var(--primitives-indigo-100)] px-3 py-2.5 text-[15px] font-semibold text-[var(--primitives-indigo-600)] dark:bg-indigo-950/60 dark:text-indigo-300"
+                      ? "flex items-center justify-between gap-3 rounded-lg bg-[var(--accent)] px-3 py-2.5 text-[15px] font-semibold text-[var(--accent-foreground)]"
                       : "flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium text-[var(--primitives-neutral-700)] transition-colors hover:bg-[var(--primitives-neutral-100)] hover:text-[var(--primitives-neutral-900)] dark:text-zinc-300 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-50"
                   }
                 >

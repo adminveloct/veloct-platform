@@ -30,15 +30,28 @@ export function AuthShell({ children }: AuthShellProps) {
         </footer>
       </div>
 
-      <aside className="relative hidden overflow-hidden lg:block lg:w-[44%]">
-        <Image
-          src="/images/panel-merek.jpeg"
-          alt="Platform internal — presensi, izin, dan data karyawan di satu tempat. Untuk karyawan VeloCT."
-          fill
-          priority
-          sizes="44vw"
-          className="object-cover object-bottom"
-        />
+      <aside className="relative hidden flex-col justify-end overflow-hidden bg-[var(--primary)] p-12 text-[var(--primary-foreground)] lg:flex lg:w-[44%] xl:p-16">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-10 flex gap-8 overflow-hidden opacity-[0.08]"
+        >
+          <div className="h-[140%] w-12 -translate-y-12 skew-x-[22deg] bg-[var(--primary-foreground)]" />
+          <div className="h-[140%] w-12 -translate-y-12 skew-x-[22deg] bg-[var(--primary-foreground)]" />
+          <div className="h-[140%] w-12 -translate-y-12 skew-x-[22deg] bg-[var(--primary-foreground)]" />
+          <div className="h-[140%] w-12 -translate-y-12 skew-x-[22deg] bg-[var(--primary-foreground)]" />
+        </div>
+
+        <div className="relative z-10 max-w-md space-y-4">
+          <p className="text-xs font-semibold tracking-[0.12em] text-[var(--primary-foreground)]/85 uppercase">
+            Platform Internal
+          </p>
+          <p className="text-4xl leading-tight font-bold tracking-tight xl:text-[42px]">
+            Presensi, izin, dan data karyawan di satu tempat.
+          </p>
+          <p className="text-sm text-[var(--primary-foreground)]/80">
+            Untuk karyawan VeloCT.
+          </p>
+        </div>
       </aside>
     </main>
   );

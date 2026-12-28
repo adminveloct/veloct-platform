@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
-import { auth } from "@/lib/auth";
+import { getActiveUser } from "@/lib/session";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
@@ -12,8 +11,8 @@ export const metadata: Metadata = {
 export const instant = false;
 
 export default async function LoginPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (session) redirect("/");
+  const user = await getActiveUser();
+  if (user) redirect("/");
 
   return (
     <AuthShell>

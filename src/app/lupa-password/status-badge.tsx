@@ -8,10 +8,9 @@ interface StatusBadgeProps {
 }
 
 const tones: Record<StatusBadgeTone, string> = {
-  indigo:
-    "bg-[var(--primitives-indigo-100)] text-[var(--primitives-indigo-600)]",
-  yellow: "bg-[#fef6dc] text-[#7a5400]",
-  green: "bg-[var(--primitives-green-100)] text-[var(--primitives-green-700)]",
+  indigo: "bg-[var(--accent)] text-[var(--accent-foreground)]",
+  yellow: "bg-[var(--warning-subtle)] text-[var(--warning-subtle-foreground)]",
+  green: "bg-[var(--success-subtle)] text-[var(--success-subtle-foreground)]",
 };
 
 export function StatusBadge({ icon: Icon, tone }: StatusBadgeProps) {
