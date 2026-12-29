@@ -206,10 +206,15 @@ export function AttendancePanel() {
           />
 
           <div className="relative z-10 space-y-6">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-primary-foreground/80 text-[11px] font-semibold tracking-wider whitespace-nowrap uppercase sm:text-xs">
-                Presensi Hari Ini
-              </p>
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex min-w-0 flex-col items-start gap-1.5">
+                <span className="bg-primary-foreground/15 text-primary-foreground rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap">
+                  Data contoh
+                </span>
+                <p className="text-primary-foreground/80 text-[11px] font-semibold tracking-wider whitespace-nowrap uppercase sm:text-xs">
+                  Presensi Hari Ini
+                </p>
+              </div>
 
               {todayState === "not_started" ? (
                 <span className="border-primary-foreground/40 text-primary-foreground inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap">
@@ -252,7 +257,8 @@ export function AttendancePanel() {
                     </span>
                   </div>
                   <p className="text-primary-foreground/80 text-xs sm:text-sm">
-                    {formattedTodayLong}. Waktu dari server.
+                    {formattedTodayLong}. Contoh tampilan. Presensi belum
+                    tersimpan.
                   </p>
                 </div>
 
@@ -389,7 +395,8 @@ export function AttendancePanel() {
                     <span>Check-in</span>
                   </button>
                   <p className="text-primary-foreground/80 text-xs">
-                    Waktu dicatat server. Lokasi GPS dan foto tidak direkam.
+                    Contoh tampilan. Presensi belum tersimpan. Lokasi GPS dan
+                    foto tidak direkam.
                   </p>
                 </div>
               </>
@@ -512,8 +519,8 @@ export function AttendancePanel() {
                     <span>Check-in dan Check-out sudah tercatat</span>
                   </button>
                   <p className="text-primary-foreground/80 text-xs">
-                    Satu catatan presensi tersimpan untuk hari ini. Hubungi
-                    Admin HR bila ada kekeliruan.
+                    Contoh tampilan. Presensi belum tersimpan. Hubungi Admin HR
+                    bila ada kekeliruan.
                   </p>
                 </div>
               </>
