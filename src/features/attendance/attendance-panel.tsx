@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import {
   AlertCircleIcon,
@@ -195,14 +196,14 @@ export function AttendancePanel() {
           aria-label="Presensi hari ini"
           className="text-primary-foreground relative overflow-hidden rounded-2xl bg-[var(--primary)] p-5 sm:p-8"
         >
-          <div
+          <Image
+            src="/images/panel-merek.jpeg"
+            alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-6 flex gap-6 overflow-hidden opacity-[0.07]"
-          >
-            <div className="bg-primary-foreground h-[140%] w-10 -translate-y-8 skew-x-[18deg]" />
-            <div className="bg-primary-foreground h-[140%] w-10 -translate-y-8 skew-x-[18deg]" />
-            <div className="bg-primary-foreground h-[140%] w-10 -translate-y-8 skew-x-[18deg]" />
-          </div>
+            fill
+            sizes="(min-width: 1024px) 760px, 100vw"
+            className="pointer-events-none object-cover object-right-top"
+          />
 
           <div className="relative z-10 space-y-6">
             <div className="flex items-center justify-between gap-2">

@@ -31,15 +31,15 @@ export function AuthShell({ children }: AuthShellProps) {
       </div>
 
       <aside className="relative hidden flex-col justify-end overflow-hidden bg-[var(--primary)] p-12 text-[var(--primary-foreground)] lg:flex lg:w-[44%] xl:p-16">
-        <div
+        <Image
+          src="/images/panel-merek.jpeg"
+          alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-10 flex gap-8 overflow-hidden opacity-[0.08]"
-        >
-          <div className="h-[140%] w-12 -translate-y-12 skew-x-[22deg] bg-[var(--primary-foreground)]" />
-          <div className="h-[140%] w-12 -translate-y-12 skew-x-[22deg] bg-[var(--primary-foreground)]" />
-          <div className="h-[140%] w-12 -translate-y-12 skew-x-[22deg] bg-[var(--primary-foreground)]" />
-          <div className="h-[140%] w-12 -translate-y-12 skew-x-[22deg] bg-[var(--primary-foreground)]" />
-        </div>
+          fill
+          priority
+          sizes="44vw"
+          className="pointer-events-none object-cover object-right-top"
+        />
 
         <div className="relative z-10 max-w-md space-y-4">
           <p className="text-xs font-semibold tracking-[0.12em] text-[var(--primary-foreground)]/85 uppercase">
