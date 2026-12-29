@@ -1,6 +1,6 @@
 # API peran dan hak akses
 
-Peran, izin, dan cakupannya disimpan di tabel `role`, `permission`, dan `role_permission`, sesuai Matriks Peran (SKPL 2.2, F-I-05). Data awalnya diisi oleh `npx prisma db seed`.
+Peran, izin, dan cakupannya disimpan di tabel `role`, `permission`, dan `role_permission`, sesuai Matriks Peran (SKPL 2.2, F-I-05). Data awalnya diisi sekali oleh migrasi `20261228000000_seed_peran_izin`.
 
 Semua endpoint di bawah butuh login. Cookie sesi dari `/api/auth/sign-in/email` ikut terkirim otomatis dari browser. Respons berupa JSON, dan pesan error ada di field `error`.
 

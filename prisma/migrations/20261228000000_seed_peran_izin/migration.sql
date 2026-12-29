@@ -1,4 +1,4 @@
--- Aman diulang; izin yang dicabut admin akan dipasang lagi, jadi jangan jalankan di produksi setelah peran diatur.
+-- Data awal peran dan izin. Dijalankan sekali per database lewat migrasi, jadi perubahan admin tidak tertimpa saat deploy berikutnya.
 
 INSERT INTO role (code, name, description, is_system) VALUES
   ('SUPER_ADMIN', 'Super Admin', 'Pengelola sistem: akun, peran, hak akses, dan audit log', true),
