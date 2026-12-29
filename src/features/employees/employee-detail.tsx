@@ -420,7 +420,7 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
             <div className="flex items-start gap-4">
               <span
                 aria-hidden="true"
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#FCECE9] text-[var(--primitives-red-700)] dark:bg-red-950/60 dark:text-red-300"
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--destructive-subtle)] text-[var(--destructive-subtle-foreground)]"
               >
                 <UserXIcon className="h-6 w-6" />
               </span>
