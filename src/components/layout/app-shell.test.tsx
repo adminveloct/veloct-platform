@@ -53,6 +53,24 @@ describe("AppShell", () => {
     );
   });
 
+  it("keeps Data Karyawan active on /divisions without a separate sidebar link", () => {
+    mockUsePathname.mockReturnValue("/divisions");
+
+    render(
+      <AppShell>
+        <div>Halaman Divisi</div>
+      </AppShell>,
+    );
+
+    expect(
+      screen.queryByRole("link", { name: "Struktur Divisi" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Data Karyawan" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
   it("opens, closes, and manages keyboard focus for the mobile navigation drawer", () => {
     mockUsePathname.mockReturnValue("/approvals");
 

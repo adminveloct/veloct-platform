@@ -10,7 +10,6 @@ import {
   ClockIcon,
   HistoryIcon,
   HomeIcon,
-  LayersIcon,
   UsersIcon,
   XIcon,
 } from "@/components/icons";
@@ -50,8 +49,6 @@ function NavItemIcon({ href }: { href: string }) {
       return <HomeIcon className={className} />;
     case "/employees":
       return <UsersIcon className={className} />;
-    case "/divisions":
-      return <LayersIcon className={className} />;
     case "/attendance":
       return <ClockIcon className={className} />;
     case "/leave":
@@ -93,7 +90,8 @@ function SidebarContent({
         <ul className="space-y-1">
           {NAVIGATION_ITEMS.map((item) => {
             const isActive =
-              pathname !== null && isNavItemActive(pathname, item.href);
+              pathname !== null &&
+              isNavItemActive(pathname, item.href, item.matchPaths);
             return (
               <li key={item.href}>
                 <Link

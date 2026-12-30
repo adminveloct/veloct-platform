@@ -1,10 +1,10 @@
-import { PagePlaceholder } from "@/components/layout/page-placeholder";
+import { DivisionStoreProvider } from "@/features/divisions/division-store";
+import { DivisionStructure } from "@/features/divisions/division-structure";
 
 export default function DivisionsPage() {
   return (
-    <PagePlaceholder
-      title="Struktur Divisi"
-      description="Halaman struktur divisi dan hierarki organisasi. Masih dalam pengembangan."
-    />
+    <DivisionStoreProvider>
+      <DivisionStructure />
+    </DivisionStoreProvider>
   );
 }
