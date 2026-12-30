@@ -13,6 +13,7 @@ import {
   UserPlusIcon,
 } from "@/components/icons";
 import { EmployeeStatusBadge, EmploymentTypeBadge } from "./employee-badges";
+import { EmployeeSectionTabs } from "./employee-section-tabs";
 import { useEmployeeStore } from "./employee-store";
 import {
   EMPLOYEE_STATUS_LABELS,
@@ -131,6 +132,8 @@ export function EmployeeList() {
           <span>Tambah karyawan</span>
         </Link>
       </div>
+
+      <EmployeeSectionTabs active="employees" />
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="flex flex-1 items-center gap-2.5">
