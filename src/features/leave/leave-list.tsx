@@ -69,7 +69,7 @@ export function LeaveList() {
       <div
         role="tablist"
         aria-label="Filter status pengajuan izin"
-        className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[var(--border)]"
+        className="flex scrollbar-none items-center gap-x-3 overflow-x-auto border-b border-[var(--border)] sm:gap-x-6"
       >
         {STATUS_TABS.map((tab) => {
           const isActive = activeFilter === tab.key;
@@ -82,16 +82,16 @@ export function LeaveList() {
               onClick={() => setActiveFilter(tab.key)}
               className={
                 isActive
-                  ? "-mb-px inline-flex items-center gap-2 border-b-2 border-[var(--primary)] pb-3 text-sm font-semibold text-[var(--primary)]"
-                  : "-mb-px inline-flex items-center gap-2 border-b-2 border-transparent pb-3 text-sm font-medium text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+                  ? "inline-flex shrink-0 items-center gap-1.5 border-b-2 border-[var(--primary)] pb-2.5 text-xs font-semibold whitespace-nowrap text-[var(--primary)] sm:gap-2 sm:pb-3 sm:text-sm"
+                  : "inline-flex shrink-0 items-center gap-1.5 border-b-2 border-transparent pb-2.5 text-xs font-medium whitespace-nowrap text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)] sm:gap-2 sm:pb-3 sm:text-sm"
               }
             >
               <span>{tab.label}</span>
               <span
                 className={
                   isActive
-                    ? "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--primary)] px-1.5 text-xs font-semibold text-[var(--primary-foreground)] tabular-nums"
-                    : "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--muted)] px-1.5 text-xs font-semibold text-[var(--muted-foreground)] tabular-nums"
+                    ? "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--primary)] px-1 text-[11px] font-semibold text-[var(--primary-foreground)] tabular-nums sm:h-5 sm:min-w-5 sm:px-1.5 sm:text-xs"
+                    : "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--muted)] px-1 text-[11px] font-semibold text-[var(--muted-foreground)] tabular-nums sm:h-5 sm:min-w-5 sm:px-1.5 sm:text-xs"
                 }
               >
                 {counts[tab.key]}
@@ -149,8 +149,8 @@ export function LeaveList() {
                 </div>
 
                 {item.status === "pending" ? (
-                  <div className="space-y-3">
-                    <p className="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+                  <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-stretch">
+                    <p className="flex min-w-0 flex-1 items-center gap-2 text-xs leading-snug text-[var(--muted-foreground)] sm:flex-none">
                       <HourglassIcon className="h-3.5 w-3.5 shrink-0 text-[var(--warning-subtle-foreground)]" />
                       <span className="min-w-0 break-words">
                         Menunggu keputusan {approverName}
@@ -159,7 +159,7 @@ export function LeaveList() {
                     <button
                       type="button"
                       onClick={() => cancelRequest(item.id)}
-                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-2 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]"
+                      className="shrink-0 rounded-lg border border-[var(--border)] bg-[var(--card)] px-5 py-2 text-sm font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--muted)] sm:w-full sm:px-4"
                     >
                       Batalkan
                     </button>

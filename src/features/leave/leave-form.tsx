@@ -102,24 +102,24 @@ export function LeaveForm() {
           </h2>
 
           <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-5">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <div className="min-w-0 space-y-1.5">
                 <label
                   htmlFor="leave-start-date"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--foreground)]"
+                  className="inline-flex flex-wrap items-center gap-x-1 gap-y-0.5 text-xs font-semibold text-[var(--foreground)] sm:gap-x-1.5 sm:text-sm"
                 >
                   Tanggal mulai
-                  <span className="text-xs font-medium text-[var(--destructive)]">
+                  <span className="text-[11px] font-medium text-[var(--destructive)] sm:text-xs">
                     wajib
                   </span>
                 </label>
-                <div className="relative flex w-full items-center gap-2.5 rounded-xl border border-[var(--input)] bg-[var(--card)] px-3.5 py-2.5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-[var(--ring)]">
-                  <CalendarIcon className="h-[18px] w-[18px] shrink-0 text-[var(--muted-foreground)]" />
+                <div className="relative flex w-full min-w-0 items-center gap-1.5 rounded-xl border border-[var(--input)] bg-[var(--card)] px-2.5 py-2.5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-[var(--ring)] sm:gap-2.5 sm:px-3.5">
+                  <CalendarIcon className="h-4 w-4 shrink-0 text-[var(--muted-foreground)] sm:h-[18px] sm:w-[18px]" />
                   <span
                     className={
                       startDate
-                        ? "text-sm font-medium text-[var(--foreground)]"
-                        : "text-sm text-[var(--muted-foreground)]"
+                        ? "truncate text-xs font-medium whitespace-nowrap text-[var(--foreground)] sm:text-sm"
+                        : "truncate text-xs whitespace-nowrap text-[var(--muted-foreground)] sm:text-sm"
                     }
                   >
                     {startDate ? formatSingleDate(startDate) : "Pilih tanggal"}
@@ -156,23 +156,23 @@ export function LeaveForm() {
                 ) : null}
               </div>
 
-              <div className="space-y-1.5">
+              <div className="min-w-0 space-y-1.5">
                 <label
                   htmlFor="leave-end-date"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--foreground)]"
+                  className="inline-flex flex-wrap items-center gap-x-1 gap-y-0.5 text-xs font-semibold text-[var(--foreground)] sm:gap-x-1.5 sm:text-sm"
                 >
                   Tanggal selesai
-                  <span className="text-xs font-medium text-[var(--destructive)]">
+                  <span className="text-[11px] font-medium text-[var(--destructive)] sm:text-xs">
                     wajib
                   </span>
                 </label>
-                <div className="relative flex w-full items-center gap-2.5 rounded-xl border border-[var(--input)] bg-[var(--card)] px-3.5 py-2.5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-[var(--ring)]">
-                  <CalendarIcon className="h-[18px] w-[18px] shrink-0 text-[var(--muted-foreground)]" />
+                <div className="relative flex w-full min-w-0 items-center gap-1.5 rounded-xl border border-[var(--input)] bg-[var(--card)] px-2.5 py-2.5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-[var(--ring)] sm:gap-2.5 sm:px-3.5">
+                  <CalendarIcon className="h-4 w-4 shrink-0 text-[var(--muted-foreground)] sm:h-[18px] sm:w-[18px]" />
                   <span
                     className={
                       endDate
-                        ? "text-sm font-medium text-[var(--foreground)]"
-                        : "text-sm text-[var(--muted-foreground)]"
+                        ? "truncate text-xs font-medium whitespace-nowrap text-[var(--foreground)] sm:text-sm"
+                        : "truncate text-xs whitespace-nowrap text-[var(--muted-foreground)] sm:text-sm"
                     }
                   >
                     {endDate ? formatSingleDate(endDate) : "Pilih tanggal"}
