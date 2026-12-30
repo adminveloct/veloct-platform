@@ -420,7 +420,7 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
             <div className="flex items-start gap-4">
               <span
                 aria-hidden="true"
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#FCECE9] text-[var(--primitives-red-700)] dark:bg-red-950/60 dark:text-red-300"
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--destructive-subtle)] text-[var(--destructive-subtle-foreground)]"
               >
                 <UserXIcon className="h-6 w-6" />
               </span>
@@ -437,7 +437,7 @@ export function EmployeeDetail({ employeeId }: EmployeeDetailProps) {
               </div>
             </div>
 
-            <div className="mt-6 rounded-xl bg-[var(--secondary)] px-5 py-5 dark:bg-zinc-900">
+            <div className="mt-6 rounded-xl bg-[var(--muted)] px-5 py-5 dark:bg-zinc-900">
               <ul className="space-y-3 text-[15px] leading-relaxed text-[var(--primitives-neutral-700)] dark:text-zinc-300">
                 <li className="flex items-start gap-3">
                   <LogOutIcon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primitives-neutral-700)] dark:text-zinc-300" />

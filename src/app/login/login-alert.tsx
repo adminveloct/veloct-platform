@@ -14,16 +14,16 @@ interface LoginAlertProps {
 
 const styles: Record<LoginAlertVariant, { container: string; icon: string }> = {
   error: {
-    container: "bg-[var(--destructive-soft)]",
-    icon: "text-[var(--destructive)]",
+    container: "bg-[var(--destructive-subtle)]",
+    icon: "text-[var(--destructive-subtle-foreground)]",
   },
   warning: {
-    container: "bg-[#fef6dc]",
-    icon: "text-[#7a5400]",
+    container: "bg-[var(--warning-subtle)]",
+    icon: "text-[var(--warning-subtle-foreground)]",
   },
   info: {
-    container: "bg-[#eaf2fc]",
-    icon: "text-[var(--primitives-blue-700)]",
+    container: "bg-[var(--info-subtle)]",
+    icon: "text-[var(--info-subtle-foreground)]",
   },
 };
 

@@ -1,185 +1,74 @@
+import {
+  SAMPLE_DIVISIONS,
+  SAMPLE_EMPLOYEES,
+  SAMPLE_POSITIONS,
+} from "@/lib/mock-data/veloct-sample";
 import type { DivisionOption, EmployeeRecord, PositionOption } from "./types";
 
-export const MOCK_DIVISIONS: DivisionOption[] = [
-  { id: "div-eng", code: "ENG", name: "Engineering" },
-  { id: "div-eng-web", code: "ENG-WEB", name: "Engineering / Web" },
-  { id: "div-eng-qa", code: "ENG-QA", name: "Engineering / QA" },
-  { id: "div-eng-cloud", code: "ENG-CLD", name: "Engineering / Cloud" },
-  { id: "div-design", code: "DSN", name: "Design" },
-  { id: "div-hr", code: "HR", name: "Human Resources" },
-];
+function toDivisionId(code: string): string {
+  return `div-${code.toLowerCase()}`;
+}
 
-export const MOCK_POSITIONS: PositionOption[] = [
-  { id: "pos-head-eng", name: "Head of Engineering" },
-  { id: "pos-lead-eng", name: "Lead Engineering" },
-  { id: "pos-fe", name: "Frontend Engineer" },
-  { id: "pos-be", name: "Backend Engineer" },
-  { id: "pos-qa", name: "QA Engineer" },
-  { id: "pos-devops", name: "DevOps Engineer" },
-  { id: "pos-uiux", name: "UI/UX Designer" },
-  { id: "pos-uiux-intern", name: "UI/UX Intern" },
-  { id: "pos-hr-admin", name: "Admin HR" },
-];
+function toPositionId(name: string): string {
+  return `pos-${name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")}`;
+}
 
-export const MOCK_EMPLOYEES: EmployeeRecord[] = [
-  {
-    id: "emp-001",
-    employeeCode: "VCT-001",
-    fullName: "Rani Putri",
-    email: "rani.putri@veloct.co.id",
-    phone: "0812 5550 1423",
-    divisionId: "div-eng-web",
-    positionId: "pos-fe",
-    managerId: "emp-002",
-    employmentType: "permanent",
-    joinDate: "2025-02-03",
-    endDate: null,
-    status: "active",
-    roleCode: "EMPLOYEE",
-    lastUpdatedNote: "Terakhir diubah Salsa Maharani, 9 Des 2026",
-  },
-  {
-    id: "emp-002",
-    employeeCode: "VCT-002",
-    fullName: "Bima Pratama",
-    email: "bima.pratama@veloct.co.id",
-    phone: "0812 5550 1402",
-    divisionId: "div-eng",
-    positionId: "pos-lead-eng",
-    managerId: "emp-009",
-    employmentType: "permanent",
-    joinDate: "2022-08-15",
-    endDate: null,
-    status: "active",
-    roleCode: "LEAD",
-    lastUpdatedNote: "Terakhir diubah Salsa Maharani, 4 Des 2026",
-  },
-  {
-    id: "emp-003",
-    employeeCode: "VCT-003",
-    fullName: "Fajar Nugroho",
-    email: "fajar.nugroho@veloct.co.id",
-    phone: "0812 5550 1403",
-    divisionId: "div-eng-web",
-    positionId: "pos-be",
-    managerId: "emp-002",
-    employmentType: "contract",
-    joinDate: "2025-01-06",
-    endDate: "2027-01-05",
-    status: "active",
-    roleCode: "EMPLOYEE",
-    lastUpdatedNote: "Terakhir diubah Salsa Maharani, 2 Des 2026",
-  },
-  {
-    id: "emp-004",
-    employeeCode: "VCT-004",
-    fullName: "Citra Lestari",
-    email: "citra.lestari@veloct.co.id",
-    phone: "0812 5550 1404",
-    divisionId: "div-eng-qa",
-    positionId: "pos-qa",
-    managerId: "emp-002",
-    employmentType: "permanent",
-    joinDate: "2023-11-01",
-    endDate: null,
-    status: "active",
-    roleCode: "EMPLOYEE",
-    lastUpdatedNote: "Terakhir diubah Salsa Maharani, 1 Des 2026",
-  },
-  {
-    id: "emp-005",
-    employeeCode: "VCT-005",
-    fullName: "Eko Prasetyo",
-    email: "eko.prasetyo@veloct.co.id",
-    phone: "0812 5550 1405",
-    divisionId: "div-eng-cloud",
-    positionId: "pos-devops",
-    managerId: "emp-002",
-    employmentType: "contract",
-    joinDate: "2025-04-14",
-    endDate: "2027-04-13",
-    status: "active",
-    roleCode: "EMPLOYEE",
-    lastUpdatedNote: "Terakhir diubah Salsa Maharani, 28 Nov 2026",
-  },
-  {
-    id: "emp-006",
-    employeeCode: "VCT-006",
-    fullName: "Nadia Rahmawati",
-    email: "nadia.rahmawati@veloct.co.id",
-    phone: "0812 5550 1406",
-    divisionId: "div-design",
-    positionId: "pos-uiux",
-    managerId: "emp-009",
-    employmentType: "permanent",
-    joinDate: "2023-06-12",
-    endDate: null,
-    status: "active",
-    roleCode: "EMPLOYEE",
-    lastUpdatedNote: "Terakhir diubah Salsa Maharani, 25 Nov 2026",
-  },
-  {
-    id: "emp-007",
-    employeeCode: "VCT-007",
-    fullName: "Yoga Saputra",
-    email: "yoga.saputra@veloct.co.id",
-    phone: "0812 5550 1407",
-    divisionId: "div-design",
-    positionId: "pos-uiux-intern",
-    managerId: "emp-006",
-    employmentType: "intern",
-    joinDate: "2026-09-01",
-    endDate: "2027-02-28",
-    status: "active",
-    roleCode: "EMPLOYEE",
-    lastUpdatedNote: "Terakhir diubah Salsa Maharani, 20 Nov 2026",
-  },
-  {
-    id: "emp-008",
-    employeeCode: "VCT-008",
-    fullName: "Hendra Wijaya",
-    email: "hendra.wijaya@veloct.co.id",
-    phone: "0812 5550 1408",
-    divisionId: "div-eng-web",
-    positionId: "pos-be",
-    managerId: "emp-002",
-    employmentType: "freelance",
-    joinDate: "2024-05-01",
-    endDate: "2026-08-31",
-    status: "inactive",
-    roleCode: "EMPLOYEE",
-    lastUpdatedNote: "Terakhir diubah Salsa Maharani, 1 Sep 2026",
-  },
-  {
-    id: "emp-009",
-    employeeCode: "VCT-009",
-    fullName: "Dimas Hartono",
-    email: "dimas.hartono@veloct.co.id",
-    phone: "0812 5550 1409",
-    divisionId: "div-eng",
-    positionId: "pos-head-eng",
-    managerId: null,
-    employmentType: "permanent",
-    joinDate: "2021-02-01",
-    endDate: null,
-    status: "active",
-    roleCode: "LEAD",
-    lastUpdatedNote: "Terakhir diubah Salsa Maharani, 10 Nov 2026",
-  },
-  {
-    id: "emp-010",
-    employeeCode: "VCT-010",
-    fullName: "Salsa Maharani",
-    email: "salsa.maharani@veloct.co.id",
-    phone: "0812 5550 1410",
-    divisionId: "div-hr",
-    positionId: "pos-hr-admin",
-    managerId: null,
-    employmentType: "permanent",
-    joinDate: "2022-01-10",
-    endDate: null,
-    status: "active",
-    roleCode: "HR_ADMIN",
-    lastUpdatedNote: "Terakhir diubah Salsa Maharani, 10 Nov 2026",
-  },
-];
+function toEmployeeId(code: string): string {
+  return code.replace(/^VCT-/, "emp-");
+}
+
+const SAMPLE_JOIN_DATES: Record<string, string> = {
+  "VCT-001": "2020-01-06",
+  "VCT-002": "2020-03-02",
+  "VCT-003": "2020-06-01",
+  "VCT-004": "2021-04-05",
+  "VCT-005": "2021-08-02",
+  "VCT-006": "2022-01-10",
+  "VCT-007": "2025-02-03",
+  "VCT-008": "2025-04-14",
+  "VCT-009": "2022-09-05",
+  "VCT-010": "2022-05-02",
+  "VCT-011": "2026-09-01",
+  "VCT-012": "2026-07-01",
+  "VCT-013": "2024-06-03",
+};
+
+export const MOCK_DIVISIONS: DivisionOption[] = SAMPLE_DIVISIONS.map(
+  (division) => ({
+    id: toDivisionId(division.code),
+    code: division.code,
+    name: division.name,
+  }),
+);
+
+export const MOCK_POSITIONS: PositionOption[] = Array.from(
+  new Set([
+    ...SAMPLE_POSITIONS,
+    ...SAMPLE_EMPLOYEES.map((employee) => employee.position),
+  ]),
+).map((name) => ({
+  id: toPositionId(name),
+  name,
+}));
+
+export const MOCK_EMPLOYEES: EmployeeRecord[] = SAMPLE_EMPLOYEES.map(
+  (employee) => ({
+    id: toEmployeeId(employee.code),
+    employeeCode: employee.code,
+    fullName: employee.fullName,
+    email: employee.email,
+    phone: null,
+    divisionId: toDivisionId(employee.divisionCode),
+    positionId: toPositionId(employee.position),
+    managerId: employee.managerCode ? toEmployeeId(employee.managerCode) : null,
+    employmentType: employee.employmentType,
+    joinDate: SAMPLE_JOIN_DATES[employee.code] ?? "2026-01-05",
+    endDate: employee.endDate,
+    status: employee.status,
+    roleCode: employee.roles[0]?.code ?? "EMPLOYEE",
+    lastUpdatedNote: "Terakhir diubah Lina Marlina, 28 Des 2026",
+  }),
+);

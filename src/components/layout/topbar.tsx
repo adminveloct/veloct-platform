@@ -81,7 +81,7 @@ export function Topbar({
         <button
           type="button"
           aria-label="Notifikasi"
-          className="relative inline-flex items-center justify-center rounded-md p-1.5 text-[#222222] transition-colors hover:bg-[var(--primitives-neutral-100)] dark:text-zinc-200 dark:hover:bg-zinc-800"
+          className="relative inline-flex items-center justify-center rounded-md p-1.5 text-[var(--foreground)] transition-colors hover:bg-[var(--primitives-neutral-100)] dark:hover:bg-zinc-800"
         >
           <BellIcon />
         </button>
