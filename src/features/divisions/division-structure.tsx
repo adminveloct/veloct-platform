@@ -76,10 +76,10 @@ export function DivisionStructure() {
 
       <EmployeeSectionTabs active="divisions" />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(320px,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(320px,1fr)]">
         <section
           aria-label="Daftar struktur divisi"
-          className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5"
+          className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5"
         >
           <div className="mb-3 space-y-0.5 px-2">
             <h2 className="text-base font-bold text-[var(--foreground)]">
@@ -99,7 +99,7 @@ export function DivisionStructure() {
                 node.code,
                 directMemberCounts,
               );
-              const paddingLeft = 12 + node.depth * 20;
+              const paddingLeft = 10 + node.depth * 14;
 
               return (
                 <li key={node.code}>
@@ -110,16 +110,16 @@ export function DivisionStructure() {
                     style={{ paddingLeft }}
                     className={
                       isSelected
-                        ? "flex w-full items-center justify-between gap-3 rounded-lg bg-[var(--accent)] py-2.5 pr-3 text-left text-[var(--accent-foreground)] transition-colors"
-                        : "flex w-full items-center justify-between gap-3 rounded-lg py-2.5 pr-3 text-left text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]/60"
+                        ? "flex w-full min-w-0 items-start justify-between gap-2 rounded-lg bg-[var(--accent)] py-2.5 pr-3 text-left text-[var(--accent-foreground)] transition-colors sm:gap-3"
+                        : "flex w-full min-w-0 items-start justify-between gap-2 rounded-lg py-2.5 pr-3 text-left text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]/60 sm:gap-3"
                     }
                   >
-                    <span className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex min-w-0 items-start gap-2.5">
                       {node.depth === 0 ? (
-                        <FolderIcon className="h-[18px] w-[18px] shrink-0 text-[var(--primary)]" />
+                        <FolderIcon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[var(--primary)]" />
                       ) : (
                         <CornerDownRightIcon
-                          className={`h-4 w-4 shrink-0 ${
+                          className={`mt-0.5 h-4 w-4 shrink-0 ${
                             isSelected
                               ? "text-[var(--accent-foreground)]"
                               : "text-[var(--muted-foreground)]"
@@ -127,7 +127,7 @@ export function DivisionStructure() {
                         />
                       )}
                       <span
-                        className={`truncate text-sm ${
+                        className={`min-w-0 text-sm leading-snug break-words ${
                           node.depth === 0 || isSelected
                             ? "font-semibold"
                             : "font-medium"
@@ -137,7 +137,7 @@ export function DivisionStructure() {
                       </span>
                     </span>
 
-                    <span className="flex shrink-0 items-center gap-3">
+                    <span className="mt-0.5 flex shrink-0 items-center gap-3">
                       {lead ? (
                         <span className="hidden max-w-[130px] truncate text-xs text-[var(--muted-foreground)] sm:inline">
                           {lead.fullName}
@@ -157,7 +157,7 @@ export function DivisionStructure() {
         {selectedDivision ? (
           <section
             aria-label="Detail divisi terpilih"
-            className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6"
+            className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6"
           >
             <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-4">
               <div className="min-w-0 space-y-0.5">
