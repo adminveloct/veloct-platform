@@ -3,13 +3,13 @@
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarIcon, SendIcon, UploadIcon } from "@/components/icons";
+import { CalendarIcon, SendIcon } from "@/components/icons";
+import { getInitials } from "@/features/employees/types";
 import { useLeaveStore } from "./leave-store";
 import {
   countWorkingDays,
   formatSingleDate,
   getApplicantWithApprover,
-  getInitials,
 } from "./types";
 
 interface FormErrors {
@@ -23,8 +23,8 @@ export function LeaveForm() {
   const { submitRequest } = useLeaveStore();
   const { approver } = getApplicantWithApprover();
 
-  const [startDate, setStartDate] = useState("2027-01-11");
-  const [endDate, setEndDate] = useState("2027-01-12");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [reason, setReason] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const startDateInputRef = useRef<HTMLInputElement>(null);
@@ -243,27 +243,6 @@ export function LeaveForm() {
               ) : null}
             </div>
 
-            <div className="space-y-1.5">
-              <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--foreground)]">
-                Lampiran
-                <span className="text-xs font-medium text-[var(--muted-foreground)]">
-                  opsional
-                </span>
-              </p>
-              <div
-                aria-disabled="true"
-                className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border)] bg-[var(--muted)]/50 px-4 py-5 text-center"
-              >
-                <UploadIcon className="h-5 w-5 text-[var(--primary)] opacity-70" />
-                <p className="mt-2 text-sm font-semibold text-[var(--foreground)]">
-                  Pilih berkas atau seret ke sini
-                </p>
-                <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
-                  Google Drive belum terintegrasi. Fitur unggah belum aktif.
-                </p>
-              </div>
-            </div>
-
             <div className="space-y-3 pt-1">
               <button
                 type="submit"
@@ -339,19 +318,6 @@ export function LeaveForm() {
                     </p>
                     <p className="text-xs text-[var(--muted-foreground)]">
                       Setuju atau tolak, disertai catatan.
-                    </p>
-                  </div>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-xs font-semibold text-[var(--accent-foreground)] tabular-nums">
-                    3
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[var(--foreground)]">
-                      Izin masuk Google Calendar
-                    </p>
-                    <p className="text-xs text-[var(--muted-foreground)]">
-                      Hanya bila disetujui. Belum terintegrasi.
                     </p>
                   </div>
                 </li>

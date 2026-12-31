@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 describe("Leave feature", () => {
-  it("renders official sample requests without Google Drive or Calendar claims", () => {
+  it("shows only the active applicant's requests without Drive or Calendar", () => {
     render(
       <LeaveStoreProvider>
         <LeaveList />
@@ -40,57 +40,30 @@ describe("Leave feature", () => {
       name: "Filter status pengajuan izin",
     });
     expect(
-      within(tablist).getByRole("tab", { name: /Semua\s*4/ }),
+      within(tablist).getByRole("tab", { name: /Semua\s*1/ }),
     ).toBeInTheDocument();
     expect(
-      within(tablist).getByRole("tab", { name: /Menunggu\s*2/ }),
+      within(tablist).getByRole("tab", { name: /Menunggu\s*0/ }),
     ).toBeInTheDocument();
     expect(
       within(tablist).getByRole("tab", { name: /Disetujui\s*1/ }),
     ).toBeInTheDocument();
     expect(
-      within(tablist).getByRole("tab", { name: /Ditolak\s*1/ }),
+      within(tablist).getByRole("tab", { name: /Ditolak\s*0/ }),
     ).toBeInTheDocument();
 
     expect(screen.getByText(/Ujian akhir kampus/)).toBeInTheDocument();
     expect(screen.getByText(/Semangat ujiannya/)).toBeInTheDocument();
-    expect(
-      screen.getByText("Google Calendar (belum terintegrasi)"),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByText(/Sudah masuk Google Calendar/i),
-    ).not.toBeInTheDocument();
-  });
 
-  it("filters by status and cancels a pending request", () => {
-    render(
-      <LeaveStoreProvider>
-        <LeaveList />
-      </LeaveStoreProvider>,
-    );
-
-    const tablist = screen.getByRole("tablist", {
-      name: "Filter status pengajuan izin",
-    });
-
-    fireEvent.click(within(tablist).getByRole("tab", { name: /Disetujui/ }));
-    expect(screen.getByText(/Ujian akhir kampus/)).toBeInTheDocument();
     expect(screen.queryByText(/Keperluan keluarga/)).not.toBeInTheDocument();
-
-    fireEvent.click(within(tablist).getByRole("tab", { name: /Menunggu/ }));
-    const cancelButtons = screen.getAllByRole("button", { name: "Batalkan" });
-    expect(cancelButtons).toHaveLength(2);
-
-    fireEvent.click(cancelButtons[0]);
-    expect(
-      within(tablist).getByRole("tab", { name: /Menunggu\s*1/ }),
-    ).toBeInTheDocument();
-
-    fireEvent.click(within(tablist).getByRole("tab", { name: /Semua/ }));
-    expect(screen.getByText("Dibatalkan")).toBeInTheDocument();
+    expect(screen.queryByText(/Keperluan pribadi/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Pemohon:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Google Calendar/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Google Drive/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Batalkan" })).toBeNull();
   });
 
-  it("validates required fields and submits a new leave request", () => {
+  it("starts with empty dates, validates input, submits, and cancels own request", () => {
     render(
       <LeaveStoreProvider>
         <LeaveForm />
@@ -98,35 +71,33 @@ describe("Leave feature", () => {
       </LeaveStoreProvider>,
     );
 
-    expect(
-      screen.getByText(
-        "Google Drive belum terintegrasi. Fitur unggah belum aktif.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Hanya bila disetujui. Belum terintegrasi."),
-    ).toBeInTheDocument();
+    expect(screen.queryByText(/Google Calendar/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Google Drive/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Lampiran/i)).not.toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText(/Tanggal mulai/), {
-      target: { value: "2027-01-12" },
-    });
-    fireEvent.change(screen.getByLabelText(/Tanggal selesai/), {
-      target: { value: "2027-01-11" },
-    });
+    const startInput = screen.getByLabelText(/Tanggal mulai/);
+    const endInput = screen.getByLabelText(/Tanggal selesai/);
+    expect(startInput).toHaveValue("");
+    expect(endInput).toHaveValue("");
+
     fireEvent.click(screen.getByRole("button", { name: "Kirim pengajuan" }));
-
+    expect(screen.getByText("Tanggal mulai wajib diisi.")).toBeInTheDocument();
     expect(
-      screen.getByText("Tanggal selesai tidak boleh sebelum tanggal mulai."),
+      screen.getByText("Tanggal selesai wajib diisi."),
     ).toBeInTheDocument();
     expect(screen.getByText("Alasan izin wajib diisi.")).toBeInTheDocument();
     expect(mockPush).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByLabelText(/Tanggal mulai/), {
-      target: { value: "2027-01-11" },
-    });
-    fireEvent.change(screen.getByLabelText(/Tanggal selesai/), {
-      target: { value: "2027-01-12" },
-    });
+    fireEvent.change(startInput, { target: { value: "2027-01-12" } });
+    fireEvent.change(endInput, { target: { value: "2027-01-11" } });
+    fireEvent.click(screen.getByRole("button", { name: "Kirim pengajuan" }));
+    expect(
+      screen.getByText("Tanggal selesai tidak boleh sebelum tanggal mulai."),
+    ).toBeInTheDocument();
+    expect(mockPush).not.toHaveBeenCalled();
+
+    fireEvent.change(startInput, { target: { value: "2027-01-11" } });
+    fireEvent.change(endInput, { target: { value: "2027-01-12" } });
     fireEvent.change(screen.getByLabelText(/Alasan/), {
       target: { value: "Menghadiri wisuda adik" },
     });
@@ -137,5 +108,24 @@ describe("Leave feature", () => {
       screen.getByText(/2 hari kerja\. Menghadiri wisuda adik/),
     ).toBeInTheDocument();
     expect(screen.getByText("11 sampai 12 Jan 2027")).toBeInTheDocument();
+
+    const tablist = screen.getByRole("tablist", {
+      name: "Filter status pengajuan izin",
+    });
+    expect(
+      within(tablist).getByRole("tab", { name: /Semua\s*2/ }),
+    ).toBeInTheDocument();
+    expect(
+      within(tablist).getByRole("tab", { name: /Menunggu\s*1/ }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(within(tablist).getByRole("tab", { name: /Menunggu/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Batalkan" }));
+    expect(
+      within(tablist).getByRole("tab", { name: /Menunggu\s*0/ }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(within(tablist).getByRole("tab", { name: /Semua/ }));
+    expect(screen.getByText("Dibatalkan")).toBeInTheDocument();
   });
 });

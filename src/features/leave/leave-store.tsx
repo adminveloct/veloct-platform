@@ -51,7 +51,9 @@ export function LeaveStoreProvider({ children }: { children: ReactNode }) {
   const cancelRequest = useCallback((id: string) => {
     setRequests((prev) =>
       prev.map((item) =>
-        item.id === id && item.status === "pending"
+        item.id === id &&
+        item.employeeCode === SAMPLE_APPLICANT_CODE &&
+        item.status === "pending"
           ? { ...item, status: "cancelled" }
           : item,
       ),

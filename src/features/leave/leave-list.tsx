@@ -2,16 +2,12 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  CalendarCheckIcon,
-  CalendarIcon,
-  HourglassIcon,
-  PlusIcon,
-} from "@/components/icons";
+import { CalendarIcon, HourglassIcon, PlusIcon } from "@/components/icons";
 import { LeaveStatusBadge } from "./leave-status-badge";
 import { useLeaveStore } from "./leave-store";
 import {
   type LeaveStatusFilter,
+  SAMPLE_APPLICANT_CODE,
   countWorkingDays,
   formatLeaveDateRange,
   getLeaveEmployeeName,
@@ -28,19 +24,25 @@ export function LeaveList() {
   const { requests, cancelRequest } = useLeaveStore();
   const [activeFilter, setActiveFilter] = useState<LeaveStatusFilter>("all");
 
+  const myRequests = useMemo(
+    () =>
+      requests.filter((item) => item.employeeCode === SAMPLE_APPLICANT_CODE),
+    [requests],
+  );
+
   const counts = useMemo(() => {
     return {
-      all: requests.length,
-      pending: requests.filter((item) => item.status === "pending").length,
-      approved: requests.filter((item) => item.status === "approved").length,
-      rejected: requests.filter((item) => item.status === "rejected").length,
+      all: myRequests.length,
+      pending: myRequests.filter((item) => item.status === "pending").length,
+      approved: myRequests.filter((item) => item.status === "approved").length,
+      rejected: myRequests.filter((item) => item.status === "rejected").length,
     };
-  }, [requests]);
+  }, [myRequests]);
 
   const filteredRequests = useMemo(() => {
-    if (activeFilter === "all") return requests;
-    return requests.filter((item) => item.status === activeFilter);
-  }, [requests, activeFilter]);
+    if (activeFilter === "all") return myRequests;
+    return myRequests.filter((item) => item.status === activeFilter);
+  }, [myRequests, activeFilter]);
 
   return (
     <div className="space-y-6">
@@ -114,7 +116,6 @@ export function LeaveList() {
         <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filteredRequests.map((item) => {
             const approverName = getLeaveEmployeeName(item.approverCode);
-            const employeeName = getLeaveEmployeeName(item.employeeCode);
             const workingDays = countWorkingDays(item.startDate, item.endDate);
             const durationLabel = `${workingDays} hari kerja`;
             const dateRangeLabel = formatLeaveDateRange(
@@ -138,14 +139,9 @@ export function LeaveList() {
                     <LeaveStatusBadge status={item.status} />
                   </div>
 
-                  <div className="space-y-1">
-                    <p className="text-sm break-words text-[var(--muted-foreground)]">
-                      {durationLabel}. {item.reason}
-                    </p>
-                    <p className="text-xs text-[var(--muted-foreground)]">
-                      Pemohon: {employeeName}
-                    </p>
-                  </div>
+                  <p className="text-sm break-words text-[var(--muted-foreground)]">
+                    {durationLabel}. {item.reason}
+                  </p>
                 </div>
 
                 {item.status === "pending" ? (
@@ -164,26 +160,16 @@ export function LeaveList() {
                       Batalkan
                     </button>
                   </div>
-                ) : (
-                  <div className="space-y-3">
-                    {item.decisionNote ? (
-                      <div className="rounded-xl bg-[var(--muted)]/60 p-3.5">
-                        <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-                          Catatan dari {approverName}
-                        </p>
-                        <p className="mt-1 text-sm break-words text-[var(--foreground)]">
-                          {item.decisionNote}
-                        </p>
-                      </div>
-                    ) : null}
-                    {item.status === "approved" ? (
-                      <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--muted-foreground)]">
-                        <CalendarCheckIcon className="h-4 w-4 shrink-0 text-[var(--success-subtle-foreground)]" />
-                        <span>Google Calendar (belum terintegrasi)</span>
-                      </p>
-                    ) : null}
+                ) : item.decisionNote ? (
+                  <div className="rounded-xl bg-[var(--muted)]/60 p-3.5">
+                    <p className="text-xs font-semibold text-[var(--muted-foreground)]">
+                      Catatan dari {approverName}
+                    </p>
+                    <p className="mt-1 text-sm break-words text-[var(--foreground)]">
+                      {item.decisionNote}
+                    </p>
                   </div>
-                )}
+                ) : null}
               </article>
             );
           })}
