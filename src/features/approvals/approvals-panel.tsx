@@ -302,7 +302,7 @@ export function ApprovalsPanel() {
 
       {activeAction && activeRequest ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
           onClick={() => closeDecisionDialog()}
         >
           <div
@@ -314,8 +314,12 @@ export function ApprovalsPanel() {
             aria-modal="true"
             aria-labelledby="approval-dialog-title"
             onClick={(event) => event.stopPropagation()}
-            className="relative z-10 w-full max-w-md space-y-5 rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-xl"
+            className="relative z-10 max-h-[90dvh] w-full space-y-5 overflow-y-auto rounded-t-3xl border border-b-0 border-[var(--border)] bg-[var(--card)] px-5 pt-3 pb-6 shadow-xl sm:max-h-none sm:max-w-md sm:overflow-visible sm:rounded-3xl sm:border-b sm:p-6"
           >
+            <div
+              aria-hidden="true"
+              className="mx-auto mb-1 h-1 w-10 rounded-full bg-[var(--border)] sm:hidden"
+            />
             <div className="flex items-start gap-3.5">
               <span
                 aria-hidden="true"
