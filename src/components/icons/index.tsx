@@ -1595,3 +1595,82 @@ export function CornerDownRightIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function HourglassIcon(props: IconProps) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M2.91699 12.8333H11.0837"
+        stroke="currentColor"
+        strokeWidth="1.16667"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M2.91699 1.16675H11.0837"
+        stroke="currentColor"
+        strokeWidth="1.16667"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.91634 12.8333V10.3997C9.91627 10.0903 9.79331 9.79357 9.57451 9.57483L6.99967 7L4.42484 9.57483C4.20603 9.79357 4.08307 10.0903 4.08301 10.3997V12.8333"
+        stroke="currentColor"
+        strokeWidth="1.16667"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M4.08301 1.16675V3.60041C4.08307 3.90981 4.20603 4.20651 4.42484 4.42525L6.99967 7.00008L9.57451 4.42525C9.79331 4.20651 9.91627 3.90981 9.91634 3.60041V1.16675"
+        stroke="currentColor"
+        strokeWidth="1.16667"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function XCircleIcon(props: IconProps) {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M12.8337 7.00008C12.8337 10.2217 10.222 12.8334 7.00033 12.8334C3.77866 12.8334 1.16699 10.2217 1.16699 7.00008C1.16699 3.77842 3.77866 1.16675 7.00033 1.16675C10.222 1.16675 12.8337 3.77842 12.8337 7.00008Z"
+        stroke="currentColor"
+        strokeWidth="1.16667"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8.75 5.25L5.25 8.75"
+        stroke="currentColor"
+        strokeWidth="1.16667"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5.25 5.25L8.75 8.75"
+        stroke="currentColor"
+        strokeWidth="1.16667"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
