@@ -1,10 +1,10 @@
-import { PagePlaceholder } from "@/components/layout/page-placeholder";
+import { ApprovalsPanel } from "@/features/approvals/approvals-panel";
+import { ApprovalsStoreProvider } from "@/features/approvals/approvals-store";
 
 export default function ApprovalsPage() {
   return (
-    <PagePlaceholder
-      title="Persetujuan"
-      description="Halaman daftar persetujuan. Masih dalam pengembangan."
-    />
+    <ApprovalsStoreProvider>
+      <ApprovalsPanel />
+    </ApprovalsStoreProvider>
   );
 }
