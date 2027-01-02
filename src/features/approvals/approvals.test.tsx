@@ -6,23 +6,28 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import type { LeaveRequestItem } from "@/features/leave/types";
 import { ApprovalsPanel } from "./approvals-panel";
-import { ApprovalsStoreProvider } from "./approvals-store";
+import {
+  ApprovalsStoreProvider,
+  SAMPLE_APPROVER_CODE,
+  useApprovalsStore,
+} from "./approvals-store";
 
 afterEach(() => {
   cleanup();
 });
 
-function renderApprovals() {
+function renderApprovals(initialRequests?: LeaveRequestItem[]) {
   return render(
-    <ApprovalsStoreProvider>
+    <ApprovalsStoreProvider initialRequests={initialRequests}>
       <ApprovalsPanel />
     </ApprovalsStoreProvider>,
   );
 }
 
 describe("ApprovalsPanel", () => {
-  it("renders pending sample requests, disables Riwayat tab, and blocks self-approval", () => {
+  it("shows only pending requests assigned to the active approver", () => {
     renderApprovals();
 
     expect(
@@ -30,20 +35,97 @@ describe("ApprovalsPanel", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Data contoh")).toBeInTheDocument();
     expect(
-      screen.getByText("2 pengajuan contoh menunggu keputusan."),
+      screen.getByText("1 pengajuan menunggu keputusan Anda."),
     ).toBeInTheDocument();
 
     const tablist = screen.getByRole("tablist", {
       name: "Bagian persetujuan izin",
     });
     expect(
-      within(tablist).getByRole("tab", { name: /Menunggu\s*2/ }),
+      within(tablist).getByRole("tab", { name: /Menunggu\s*1/ }),
     ).toHaveAttribute("aria-selected", "true");
     expect(
       within(tablist).getByRole("tab", { name: "Riwayat" }),
     ).toBeDisabled();
 
-    const ownCard = screen.getByText("Nina Maharani").closest("article");
+    const rizalCard = screen.getByText("Rizal Hakim").closest("article");
+    expect(rizalCard).not.toBeNull();
+    expect(
+      within(rizalCard!).getByRole("button", { name: "Setujui" }),
+    ).toBeInTheDocument();
+    expect(
+      within(rizalCard!).getByRole("button", { name: "Tolak" }),
+    ).toBeInTheDocument();
+
+    // Pengajuan Nina Maharani memiliki penyetuju Arif Ramadhan (bukan Dewi Lestari).
+    expect(screen.queryByText("Nina Maharani")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Google Calendar/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Google Drive/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\.pdf/i)).not.toBeInTheDocument();
+  });
+
+  it("blocks deciding another approver's request and self-approval in the store and UI", () => {
+    const ownRequest: LeaveRequestItem = {
+      id: "lv-own-test",
+      employeeCode: SAMPLE_APPROVER_CODE,
+      startDate: "2027-01-11",
+      endDate: "2027-01-11",
+      reason: "Keperluan pribadi",
+      approverCode: SAMPLE_APPROVER_CODE,
+      status: "pending",
+      decisionNote: null,
+    };
+    const otherApproverRequest: LeaveRequestItem = {
+      id: "lv-other-approver",
+      employeeCode: "VCT-006",
+      startDate: "2027-01-12",
+      endDate: "2027-01-12",
+      reason: "Keperluan keluarga",
+      approverCode: "VCT-002",
+      status: "pending",
+      decisionNote: null,
+    };
+
+    const results: boolean[] = [];
+
+    function StoreGuardProbe() {
+      const { decideRequest } = useApprovalsStore();
+      return (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              results.push(
+                decideRequest("lv-other-approver", "approved", "Tes"),
+              );
+            }}
+          >
+            Coba setujui bawahan lain
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              results.push(decideRequest("lv-own-test", "approved", "Tes"));
+            }}
+          >
+            Coba setujui sendiri
+          </button>
+        </>
+      );
+    }
+
+    render(
+      <ApprovalsStoreProvider
+        initialRequests={[ownRequest, otherApproverRequest]}
+      >
+        <ApprovalsPanel />
+        <StoreGuardProbe />
+      </ApprovalsStoreProvider>,
+    );
+
+    expect(screen.queryByText("Nina Maharani")).not.toBeInTheDocument();
+
+    const ownCard = screen.getByText("Dewi Lestari").closest("article");
     expect(ownCard).not.toBeNull();
     expect(
       within(ownCard!).getByText(
@@ -57,18 +139,13 @@ describe("ApprovalsPanel", () => {
       within(ownCard!).queryByRole("button", { name: "Tolak" }),
     ).toBeNull();
 
-    const otherCard = screen.getByText("Rizal Hakim").closest("article");
-    expect(otherCard).not.toBeNull();
-    expect(
-      within(otherCard!).getByRole("button", { name: "Setujui" }),
-    ).toBeInTheDocument();
-    expect(
-      within(otherCard!).getByRole("button", { name: "Tolak" }),
-    ).toBeInTheDocument();
-
-    expect(screen.queryByText(/Google Calendar/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Google Drive/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/\.pdf/i)).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Coba setujui bawahan lain" }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Coba setujui sendiri" }),
+    );
+    expect(results).toEqual([false, false]);
   });
 
   it("opens the reject dialog, requires a note, and closes on Escape", () => {
@@ -131,8 +208,9 @@ describe("ApprovalsPanel", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText("Rizal Hakim")).not.toBeInTheDocument();
     expect(
-      screen.getByText("1 pengajuan contoh menunggu keputusan."),
-    ).toBeInTheDocument();
+      screen.getAllByText("Tidak ada pengajuan yang menunggu keputusan Anda.")
+        .length,
+    ).toBeGreaterThan(0);
   });
 
   it("opens the approve dialog without Google Calendar text and approves with optional note", () => {

@@ -39,7 +39,12 @@ export function ApprovalsPanel() {
   const triggerButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const pendingRequests = useMemo(
-    () => requests.filter((item) => item.status === "pending"),
+    () =>
+      requests.filter(
+        (item) =>
+          item.status === "pending" &&
+          item.approverCode === SAMPLE_APPROVER_CODE,
+      ),
     [requests],
   );
 
@@ -109,8 +114,8 @@ export function ApprovalsPanel() {
 
   const subtitle =
     pendingRequests.length > 0
-      ? `${pendingRequests.length} pengajuan contoh menunggu keputusan.`
-      : "Tidak ada pengajuan contoh yang menunggu keputusan.";
+      ? `${pendingRequests.length} pengajuan menunggu keputusan Anda.`
+      : "Tidak ada pengajuan yang menunggu keputusan Anda.";
 
   const activeEmployee = activeRequest
     ? getSampleEmployeeByCode(activeRequest.employeeCode)
@@ -188,7 +193,7 @@ export function ApprovalsPanel() {
       {pendingRequests.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-10 text-center">
           <p className="text-sm font-medium text-[var(--foreground)]">
-            Semua pengajuan contoh sudah diputuskan.
+            Tidak ada pengajuan yang menunggu keputusan Anda.
           </p>
           <p className="mt-1 text-xs text-[var(--muted-foreground)]">
             Muat ulang halaman untuk mencoba kembali dari data awal.

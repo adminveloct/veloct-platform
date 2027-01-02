@@ -13,7 +13,7 @@ import {
   createInitialLeaveRequests,
 } from "@/features/leave/types";
 
-export const SAMPLE_APPROVER_CODE = "VCT-006";
+export const SAMPLE_APPROVER_CODE = "VCT-004";
 
 export type ApprovalDecision = "approved" | "rejected";
 
@@ -33,11 +33,19 @@ interface ApprovalsStoreValue {
   ) => boolean;
 }
 
+interface ApprovalsStoreProviderProps {
+  children: ReactNode;
+  initialRequests?: LeaveRequestItem[];
+}
+
 const ApprovalsStoreContext = createContext<ApprovalsStoreValue | null>(null);
 
-export function ApprovalsStoreProvider({ children }: { children: ReactNode }) {
-  const [requests, setRequests] = useState<LeaveRequestItem[]>(() =>
-    createInitialLeaveRequests(),
+export function ApprovalsStoreProvider({
+  children,
+  initialRequests,
+}: ApprovalsStoreProviderProps) {
+  const [requests, setRequests] = useState<LeaveRequestItem[]>(
+    () => initialRequests ?? createInitialLeaveRequests(),
   );
   const [lastDecision, setLastDecision] = useState<DecisionFeedback | null>(
     null,
@@ -50,6 +58,7 @@ export function ApprovalsStoreProvider({ children }: { children: ReactNode }) {
       if (
         !target ||
         target.status !== "pending" ||
+        target.approverCode !== SAMPLE_APPROVER_CODE ||
         target.employeeCode === SAMPLE_APPROVER_CODE
       ) {
         return false;
@@ -62,6 +71,7 @@ export function ApprovalsStoreProvider({ children }: { children: ReactNode }) {
         prev.map((item) =>
           item.id === id &&
           item.status === "pending" &&
+          item.approverCode === SAMPLE_APPROVER_CODE &&
           item.employeeCode !== SAMPLE_APPROVER_CODE
             ? {
                 ...item,
